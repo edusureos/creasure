@@ -193,15 +193,21 @@ class AdminCreateStudentSerializer(serializers.ModelSerializer):
 class AdminStudentListSerializer(serializers.ModelSerializer):
     user_id = serializers.CharField(source='user.username', read_only=True)
     is_active = serializers.BooleanField(source='user.is_active', read_only=True)
+    temp_password = serializers.SerializerMethodField()
 
     class Meta:
         model = StudentProfile
         fields = [
-            'user_id', 'is_active', 'admission_number',
+            'user_id', 'is_active', 'temp_password', 'admission_number',
             'first_name', 'last_name', 'class_grade', 'section',
             'roll_number', 'dob', 'blood_group', 'father_name',
             'registered_phone', 'address'
         ]
+
+    def get_temp_password(self, obj):
+        user = getattr(obj, 'user', None)
+        cred = getattr(user, 'temp_credential', None) if user else None
+        return cred.temp_password if cred else None
 
 
 class AdminTeacherSerializer(serializers.ModelSerializer):

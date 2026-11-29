@@ -11,7 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import StudentProfile
+from .models import StudentProfile, StudentTemporaryPassword
 from .permissions import IsSchoolAdmin
 from .serializers import generate_temp_password
 from .signals import pause_excel_sync
@@ -253,6 +253,11 @@ class BulkStudentEnrollmentView(APIView):
                             requires_password_change=True,
                             is_active=True,
                         )
+                        StudentTemporaryPassword.objects.update_or_create(
+                            user=user,
+                            defaults={"temp_password": temp_password},
+                        )
+                        
                         final_roll = parsed_roll if parsed_roll is not None else int(generated_id[-4:])
                         created_credentials.append(
                             {

@@ -23,7 +23,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .export_utils import export_to_csv, export_to_excel, export_to_pdf
-from .models import Attendance, Notice, OTPStore, StudentProfile, TeacherProfile, User
+from .models import Attendance, Notice, OTPStore, StudentProfile, TeacherProfile, User, StudentTemporaryPassword
 from .permissions import IsSchoolAdmin, IsTeacherOrSchoolAdmin
 from .serializers import (
     AdminCreateStudentSerializer,
@@ -57,6 +57,7 @@ class FirstLoginPasswordChangeView(APIView):
             user.set_password(serializer.validated_data['new_password'])
             user.requires_password_change = False
             user.save()
+            StudentTemporaryPassword.objects.filter(user=user).delete()
             return Response(
                 {"detail": "Password updated successfully. You can now access your dashboard."},
                 status=status.HTTP_200_OK,
@@ -1437,7 +1438,10 @@ class AdminResetStudentPasswordView(APIView):
         student.set_password(temp_password)
         student.requires_password_change = True
         student.save(update_fields=["password", "requires_password_change"])
-
+        StudentTemporaryPassword.objects.update_or_create(
+            user=student,
+            defaults={"temp_password": temp_password},
+        )
         return Response(
             {
                 "detail": "Temporary password reset successfully.",
