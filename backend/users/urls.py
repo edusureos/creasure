@@ -60,5 +60,7 @@ urlpatterns = [
         AdminResetStudentPasswordView.as_view(),
         name="admin-student-reset-password",
     ),
+    path("admin/students/bulk-delete/", AdminBulkDeleteStudentsView.as_view(), name="admin-bulk-delete-students"),
+    
 
 ]
