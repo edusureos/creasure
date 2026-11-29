@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import ChristmasAtmosphere from './Edusure/ChristmasAtmosphere.jsx'
 import App from './App.jsx'
+import './visual-redesign.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

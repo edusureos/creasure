@@ -2374,6 +2374,605 @@ button:disabled {
   color: #386eaa;
 }
 
+/* EduSure editorial dashboard theme */
+.adm-app {
+  --adm-navy: #0a192f;
+  --adm-green: #1479b1;
+  --adm-green-dark: #105f8e;
+  --adm-green-soft: #dff3ff;
+  --adm-text: #263445;
+  --adm-muted: #6d7f91;
+  --adm-border: #b7c9d6;
+  min-height: 100vh;
+  background-color: var(--clay-canvas);
+  font-size: 14px;
+}
+
+.adm-sidebar {
+  border-right: 2px solid var(--color-edusure-ink);
+  background: var(--clay-surface);
+  box-shadow: 4px 0 0 rgb(16 25 35 / 8%);
+}
+
+.adm-sidebar-brand {
+  height: 82px;
+  border-bottom: 1.5px solid var(--color-edusure-ink);
+}
+
+.adm-brand img {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 9px;
+}
+
+.adm-navigation {
+  padding: 14px 12px;
+}
+
+.adm-nav-group {
+  margin-bottom: 20px;
+}
+
+.adm-nav-label {
+  color: #6d7f91;
+  font-size: 10px;
+  letter-spacing: 1.1px;
+}
+
+.adm-nav-item {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #46576a;
+}
+
+.adm-nav-item > span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.adm-nav-item:hover {
+  border-color: var(--color-edusure-ink);
+  background: #fff9e9;
+}
+
+.adm-nav-item.active {
+  border-color: var(--color-edusure-ink);
+  background: #dff3ff;
+  color: var(--adm-navy);
+}
+
+.adm-nav-item.active > svg,
+.adm-nav-item > svg {
+  color: var(--adm-green);
+}
+
+.adm-nav-item.active::before {
+  display: none;
+}
+
+.adm-sidebar-footer {
+  border-top: 1.5px solid var(--color-edusure-ink);
+  background: #f7f2e8;
+}
+
+.adm-main {
+  background: transparent;
+}
+
+.adm-topbar {
+  height: 72px;
+  border-bottom: 2px solid var(--color-edusure-ink);
+  background: rgb(255 253 247 / 96%);
+  box-shadow: 0 4px 0 rgb(16 25 35 / 7%);
+  backdrop-filter: blur(12px);
+}
+
+.adm-breadcrumb {
+  color: #6d7f91;
+  font-size: 11px;
+}
+
+.adm-breadcrumb strong {
+  color: var(--adm-navy);
+  font-weight: 750;
+}
+
+.adm-content {
+  padding: 30px 34px 38px;
+}
+
+.adm-content-heading {
+  color: #6d7f91;
+  font-size: 11px;
+}
+
+.adm-page-heading {
+  align-items: flex-end;
+  margin-bottom: 26px;
+}
+
+.adm-page-heading h1 {
+  display: inline;
+  color: var(--adm-navy);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 850;
+  letter-spacing: -1.1px;
+  line-height: 1.14;
+  box-shadow: inset 0 -0.28em 0 rgb(255 201 67 / 55%);
+}
+
+.adm-page-heading p {
+  margin-top: 10px;
+  color: #627588;
+  font-size: 13px;
+}
+
+.adm-section-heading h2 {
+  color: var(--adm-navy);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.45px;
+}
+
+.adm-section-kicker {
+  color: var(--adm-green-dark);
+  font-size: 9px;
+  letter-spacing: 1.35px;
+}
+
+.adm-date-label {
+  color: #526579;
+  font-size: 11px;
+}
+
+.adm-date-label svg,
+.adm-section-kicker {
+  color: var(--adm-green-dark);
+}
+
+.adm-card,
+.adm-metric-card,
+.adm-shortcut-card,
+.adm-modal,
+.adm-auth-card {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 12px;
+  background: var(--clay-surface);
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 13%);
+}
+
+.adm-card {
+  overflow: hidden;
+}
+
+.adm-metric-card,
+.adm-shortcut-card {
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.adm-metric-card:hover,
+.adm-shortcut-card:hover {
+  transform: translate(-1px, -1px);
+  border-color: var(--color-edusure-ink);
+  box-shadow: 6px 6px 0 rgb(16 25 35 / 15%);
+}
+
+.adm-metric-card:nth-child(3n + 1),
+.adm-shortcut-card:nth-child(3n + 1) {
+  background: #fffdf7;
+}
+
+.adm-metric-card:nth-child(3n + 2),
+.adm-shortcut-card:nth-child(3n + 2) {
+  background: #eaf6ff;
+}
+
+.adm-metric-card:nth-child(3n),
+.adm-shortcut-card:nth-child(3n) {
+  background: #fff8df;
+}
+
+.adm-metric-icon,
+.adm-shortcut-icon,
+.adm-empty-icon,
+.adm-settings-mark,
+.adm-state-error .adm-state-icon {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 9px;
+  background: #dff3ff;
+  color: var(--adm-green-dark);
+}
+
+.adm-metric-label,
+.adm-shortcut-card strong {
+  color: #42566a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.adm-metric-card > strong {
+  color: var(--adm-navy);
+  font-size: 30px;
+}
+
+.adm-metric-detail,
+.adm-shortcut-card small {
+  color: #6d7f91;
+  font-size: 10px;
+}
+
+.adm-card-heading h2,
+.adm-table-toolbar h2 {
+  color: var(--adm-navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.adm-card-heading p,
+.adm-table-toolbar p {
+  color: #6d7f91;
+  font-size: 11px;
+}
+
+.adm-dashboard-notices {
+  padding: 18px 20px;
+}
+
+.adm-table-toolbar {
+  min-height: 86px;
+  padding: 16px 18px;
+}
+
+.adm-table-scroll thead {
+  background: #eaf6ff;
+}
+
+.adm-table-scroll th {
+  height: 43px;
+  border-top: 1.5px solid var(--color-edusure-ink);
+  border-bottom: 1.5px solid var(--color-edusure-ink);
+  color: #40566b;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .45px;
+}
+
+.adm-table-scroll td {
+  height: 60px;
+  border-bottom-color: #dce5eb;
+  color: #45596d;
+  font-size: 11px;
+}
+
+.adm-table-scroll tbody tr:hover {
+  background: #f1f8fc;
+}
+
+.adm-search,
+.adm-filter,
+.adm-field input,
+.adm-field select,
+.adm-field textarea,
+.adm-attendance-field select,
+.adm-attendance-field input,
+.adm-attendance-remarks {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 8px;
+  background: #fffdf7;
+  box-shadow: none;
+}
+
+.adm-search:focus-within,
+.adm-field input:focus,
+.adm-field select:focus,
+.adm-field textarea:focus,
+.adm-attendance-field select:focus,
+.adm-attendance-field input:focus,
+.adm-attendance-remarks:focus {
+  border-color: var(--adm-green);
+  outline: 3px solid rgb(35 152 210 / 18%);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.adm-button {
+  min-height: 40px;
+  padding-inline: 15px;
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 8px;
+  background: var(--adm-navy);
+  box-shadow: 3px 3px 0 rgb(16 25 35 / 20%);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.adm-button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  background: var(--adm-green-dark);
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 18%);
+}
+
+.adm-button-outline {
+  background: var(--clay-surface);
+  color: var(--adm-navy);
+}
+
+.adm-button-outline:hover:not(:disabled) {
+  border-color: var(--color-edusure-ink);
+  background: #fff2c7;
+  color: var(--adm-navy);
+}
+
+.adm-icon-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #526579;
+}
+
+.adm-icon-button:hover:not(:disabled) {
+  border-color: var(--color-edusure-ink);
+  background: #eaf6ff;
+  color: var(--adm-navy);
+}
+
+.adm-count,
+.adm-status,
+.adm-filter {
+  border-color: #9fb3c1;
+}
+
+.adm-status.is-active {
+  border-color: #65a1c3;
+  background: #eaf6ff;
+  color: #105f8e;
+}
+
+.adm-avatar,
+.adm-account-chip > span,
+.adm-admin-avatar {
+  border: 1px solid #6fa7c4;
+  background: #eaf6ff;
+  color: #105f8e;
+}
+
+.adm-pagination {
+  min-height: 52px;
+  border-top: 1.5px solid var(--color-edusure-ink);
+  color: #6d7f91;
+  font-size: 10px;
+}
+
+.adm-modal {
+  padding: 22px;
+  border-width: 2px;
+  border-radius: 14px;
+  background: var(--clay-surface);
+  box-shadow: 8px 8px 0 rgb(16 25 35 / 25%);
+}
+
+.adm-modal-header {
+  border-bottom-color: #ccd9e1;
+}
+
+.adm-modal-header h2 {
+  font-size: 19px;
+}
+
+.adm-field > span,
+.adm-notice-audience > legend {
+  color: #42566a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.adm-field input,
+.adm-field select,
+.adm-field textarea {
+  min-height: 40px;
+  padding-inline: 11px;
+  color: #24384b;
+  font-size: 12px;
+}
+
+.adm-field textarea {
+  padding-block: 9px;
+}
+
+.adm-export-trigger {
+  min-height: 38px;
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #105f8e;
+  box-shadow: 3px 3px 0 rgb(16 25 35 / 12%);
+  font-size: 11px;
+}
+
+.adm-export-dropdown {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 9px;
+  background: var(--clay-surface);
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 16%);
+}
+
+.adm-export-dropdown > button:hover:not(:disabled) {
+  background: #dff3ff;
+  color: var(--adm-navy);
+}
+
+.adm-attendance-status {
+  border-radius: 6px;
+}
+
+.adm-attendance-ring {
+  background: conic-gradient(var(--adm-green) var(--attendance-value), #d9e7ef 0);
+}
+
+.adm-attendance-counts > div {
+  border: 1px solid #b7c9d6;
+  border-radius: 8px;
+  background: #fffdf7;
+}
+
+.adm-auth-page {
+  background-color: transparent;
+}
+
+@media (max-width: 760px) {
+  .adm-content {
+    padding: 22px 16px 30px;
+  }
+
+  .adm-page-heading h1 {
+    font-size: 26px;
+  }
+
+  .adm-topbar {
+    height: 64px;
+  }
+}
+
+@media (max-width: 520px) {
+  .adm-content {
+    padding-inline: 12px;
+  }
+
+  .adm-page-heading h1 {
+    font-size: 24px;
+  }
+
+  .adm-table-toolbar {
+    padding: 14px;
+  }
+}
+
+.adm-app .fee-module {
+  --fee-green: #dff3ff;
+  --fee-lavender: #bfd3e1;
+}
+
+.adm-app .fee-module-heading h1 {
+  color: var(--adm-navy);
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  text-decoration: underline;
+  text-decoration-color: var(--color-edusure-accent);
+  text-decoration-thickness: .22em;
+  text-underline-offset: -.08em;
+  text-decoration-skip-ink: none;
+}
+
+.adm-app .fee-feature-card,
+.adm-app .fee-class-card,
+.adm-app .fee-collector-search,
+.adm-app .fee-student-card,
+.adm-app .fee-types-card,
+.adm-app .fee-struct-card,
+.adm-app .fee-detail-stat-card,
+.adm-app .fee-detail-cat-card,
+.adm-app .fee-invoice-summary-card {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 10px;
+  background: var(--clay-surface);
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 12%);
+}
+
+.adm-app .fee-feature-card:nth-child(even),
+.adm-app .fee-detail-stat-card:nth-child(even) {
+  background: #eaf6ff;
+}
+
+.adm-app .fee-feature-icon {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 8px;
+  background: #dff3ff;
+  color: #105f8e;
+}
+
+.adm-app .fee-primary-button,
+.adm-app .fee-struct-primary,
+.adm-app .fee-modal-save-btn,
+.adm-app .fee-assign-btn {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 7px;
+  background: var(--adm-navy);
+  box-shadow: 3px 3px 0 rgb(16 25 35 / 16%);
+  color: #fff;
+}
+
+.adm-app .fee-primary-button:hover:not(:disabled),
+.adm-app .fee-struct-primary:hover:not(:disabled),
+.adm-app .fee-modal-save-btn:hover:not(:disabled),
+.adm-app .fee-assign-btn:hover:not(:disabled) {
+  background: #105f8e;
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 16%);
+}
+
+.adm-app .fee-secondary-button,
+.adm-app .fee-struct-secondary,
+.adm-app .fee-modal-cancel-btn {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 7px;
+  background: var(--clay-surface);
+  color: var(--adm-navy);
+}
+
+.adm-app .fee-modal,
+.adm-app .fee-popup-modal,
+.adm-app .fee-custom-class-modal {
+  border: 2px solid var(--color-edusure-ink);
+  border-radius: 12px;
+  background: var(--clay-surface);
+  box-shadow: 8px 8px 0 rgb(16 25 35 / 25%);
+}
+
+.adm-app .fee-modal-head,
+.adm-app .fee-custom-class-header,
+.adm-app .fee-popup-modal .fee-types-banner {
+  border-bottom: 1.5px solid var(--color-edusure-ink);
+  background: #eaf6ff;
+  color: var(--adm-navy);
+  box-shadow: none;
+}
+
+.adm-app .fee-field input,
+.adm-app .fee-field select,
+.adm-app .fee-field textarea,
+.adm-app .fee-search input,
+.adm-app .fee-class-search-box input,
+.adm-app .fee-popup-input {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 7px;
+  background: #fffdf7;
+  box-shadow: none;
+}
+
+.adm-app .fee-field input:focus,
+.adm-app .fee-field select:focus,
+.adm-app .fee-field textarea:focus,
+.adm-app .fee-search input:focus,
+.adm-app .fee-class-search-box input:focus,
+.adm-app .fee-popup-input:focus {
+  border-color: #1479b1;
+  outline: 3px solid rgb(35 152 210 / 18%);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.adm-app .fee-types-table th,
+.adm-app .fee-struct-card table th {
+  border-bottom: 1.5px solid var(--color-edusure-ink);
+  background: #eaf6ff;
+  color: #40566b;
+}
+
+.adm-app .fee-types-table td,
+.adm-app .fee-struct-card table td {
+  border-bottom-color: #dce5eb;
+}
+
 @media (max-width: 900px) {
   .adm-attendance-grid {
     grid-template-columns: minmax(0, 1fr);

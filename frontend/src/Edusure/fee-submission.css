@@ -444,3 +444,67 @@
     transition: none;
   }
 }
+
+.fee-submission-page {
+  color: #263445;
+}
+
+.fee-submission-header h1 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-edusure-accent);
+  text-decoration-thickness: .22em;
+  text-underline-offset: -.08em;
+  text-decoration-skip-ink: none;
+}
+
+.fee-panel,
+.fee-invoice-summary,
+.fee-status-card,
+.fee-payment-option,
+.fee-history-card,
+.fee-utr-form {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 11px;
+  background: var(--clay-surface);
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 12%);
+}
+
+.fee-panel {
+  background: var(--clay-surface);
+}
+
+.fee-heading-icon,
+.fee-heading-icon.is-blue {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 8px;
+  background: #dff3ff;
+  color: #105f8e;
+}
+
+.fee-submission-page input,
+.fee-submission-page select,
+.fee-submission-page textarea {
+  border-color: var(--color-edusure-ink);
+  border-radius: 7px;
+  background-color: #fffdf7;
+}
+
+.fee-submission-page input:focus-visible,
+.fee-submission-page select:focus-visible,
+.fee-submission-page textarea:focus-visible {
+  border-color: #1479b1;
+  outline: 3px solid rgb(35 152 210 / 20%);
+  outline-offset: 1px;
+}
+
+.fee-utr-form button {
+  border: 1.5px solid var(--color-edusure-ink);
+  border-radius: 7px;
+  background: var(--color-edusure-navy);
+  box-shadow: 3px 3px 0 rgb(16 25 35 / 16%);
+}
+
+.fee-utr-form button:not(:disabled):hover {
+  background: #105f8e;
+  box-shadow: 4px 4px 0 rgb(16 25 35 / 16%);
+}

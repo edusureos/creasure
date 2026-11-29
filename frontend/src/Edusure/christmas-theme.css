@@ -13,7 +13,7 @@
 }
 
 body.christmas-enabled .adm-app {
-  background-color: rgb(245 240 228 / 94%);
+  background-color: transparent;
 }
 
 body.christmas-enabled .adm-content {

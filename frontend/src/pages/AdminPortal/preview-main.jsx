@@ -4,6 +4,7 @@ import AdminDashboard from './AdminDashboard';
 import ChristmasAtmosphere from '../../Edusure/ChristmasAtmosphere';
 import '../../index.css';
 import './admin.css';
+import '../../visual-redesign.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

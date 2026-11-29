@@ -23,6 +23,165 @@ function createSnowflake(width, height) {
 
 export default function ChristmasAtmosphere({ children }) {
   const canvasRef = useRef(null);
+  const dotsCanvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = dotsCanvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return undefined;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spacing = 14;
+    const dotRadius = 0.75;
+    const fieldRadius = 130;
+    const maxPull = 9;
+    let pixelRatio = 1;
+    let width = 0;
+    let height = 0;
+    let frameId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+    let pointerActive = false;
+    let lastField = null;
+
+    function drawDotsInArea(left, top, right, bottom) {
+      const startX = spacing / 2 + Math.ceil((left - spacing / 2) / spacing) * spacing;
+      const startY = spacing / 2 + Math.ceil((top - spacing / 2) / spacing) * spacing;
+      context.beginPath();
+      for (let x = startX; x <= right; x += spacing) {
+        for (let y = startY; y <= bottom; y += spacing) {
+          context.moveTo(x + dotRadius, y);
+          context.arc(x, y, dotRadius, 0, Math.PI * 2);
+        }
+      }
+      context.fillStyle = 'rgba(122, 106, 81, 0.22)';
+      context.fill();
+    }
+
+    function restoreField(point) {
+      if (!point) return;
+      const extent = fieldRadius + maxPull + dotRadius + 1;
+      const left = point.x - extent;
+      const top = point.y - extent;
+      const size = extent * 2;
+      context.clearRect(left, top, size, size);
+      drawDotsInArea(left, top, left + size, top + size);
+    }
+
+    function drawMagneticField(x, y) {
+      restoreField(lastField);
+
+      const extent = fieldRadius + maxPull + dotRadius + 1;
+      const left = x - extent;
+      const top = y - extent;
+      const size = extent * 2;
+      context.clearRect(left, top, size, size);
+      drawDotsInArea(left, top, left + size, top + size);
+
+      context.save();
+      context.globalCompositeOperation = 'destination-out';
+      context.beginPath();
+      context.arc(x, y, fieldRadius + maxPull, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      const startX = spacing / 2 + Math.ceil((left - spacing / 2) / spacing) * spacing;
+      const startY = spacing / 2 + Math.ceil((top - spacing / 2) / spacing) * spacing;
+      context.beginPath();
+      for (let dotX = startX; dotX <= left + size; dotX += spacing) {
+        for (let dotY = startY; dotY <= top + size; dotY += spacing) {
+          const dx = x - dotX;
+          const dy = y - dotY;
+          const distance = Math.hypot(dx, dy);
+          if (distance > fieldRadius + maxPull) continue;
+
+          let movedX = dotX;
+          let movedY = dotY;
+          if (distance > 0 && distance < fieldRadius) {
+            const pull = ((1 - distance / fieldRadius) ** 2) * maxPull;
+            movedX += (dx / distance) * pull;
+            movedY += (dy / distance) * pull;
+          }
+          context.moveTo(movedX + dotRadius, movedY);
+          context.arc(movedX, movedY, dotRadius, 0, Math.PI * 2);
+        }
+      }
+      context.fillStyle = 'rgba(122, 106, 81, 0.22)';
+      context.fill();
+      lastField = { x, y };
+    }
+
+    function resize() {
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+      drawDotsInArea(0, 0, width, height);
+      lastField = null;
+      if (pointerActive) scheduleFrame();
+    }
+
+    function animate() {
+      const deltaX = targetX - cursorX;
+      const deltaY = targetY - cursorY;
+      cursorX += deltaX * 0.28;
+      cursorY += deltaY * 0.28;
+      drawMagneticField(cursorX, cursorY);
+
+      if (Math.abs(deltaX) > 0.25 || Math.abs(deltaY) > 0.25) {
+        frameId = window.requestAnimationFrame(animate);
+      } else {
+        cursorX = targetX;
+        cursorY = targetY;
+        drawMagneticField(cursorX, cursorY);
+        frameId = 0;
+      }
+    }
+
+    function scheduleFrame() {
+      if (!frameId) frameId = window.requestAnimationFrame(animate);
+    }
+
+    function movePointer(event) {
+      if (event.pointerType === 'touch') return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!pointerActive) {
+        cursorX = targetX;
+        cursorY = targetY;
+        pointerActive = true;
+      }
+      scheduleFrame();
+    }
+
+    function releasePointer() {
+      pointerActive = false;
+      if (frameId) window.cancelAnimationFrame(frameId);
+      frameId = 0;
+      restoreField(lastField);
+      lastField = null;
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (!reduceMotion) {
+      window.addEventListener('pointermove', movePointer, { passive: true });
+      window.addEventListener('blur', releasePointer);
+    }
+    document.documentElement.addEventListener('pointerleave', releasePointer);
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', movePointer);
+      window.removeEventListener('blur', releasePointer);
+      document.documentElement.removeEventListener('pointerleave', releasePointer);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -79,7 +238,7 @@ export default function ChristmasAtmosphere({ children }) {
         context.rotate(flake.rotation);
         context.globalAlpha = 0.2 + flake.depth * 0.46;
         context.filter = flake.blur ? `blur(${flake.blur}px)` : 'none';
-        context.shadowColor = 'rgba(207, 231, 255, 0.7)';
+        context.shadowColor = 'rgba(48, 105, 144, 0.42)';
         context.shadowBlur = flake.depth > 0.68 ? 5 : 1;
         const snowGlow = context.createRadialGradient(
           -flake.radius * 0.3,
@@ -89,9 +248,9 @@ export default function ChristmasAtmosphere({ children }) {
           0,
           flake.radius * 1.4,
         );
-        snowGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-        snowGlow.addColorStop(0.58, 'rgba(239, 248, 255, 0.78)');
-        snowGlow.addColorStop(1, 'rgba(185, 213, 241, 0)');
+        snowGlow.addColorStop(0, 'rgba(53, 105, 142, 0.78)');
+        snowGlow.addColorStop(0.58, 'rgba(91, 145, 178, 0.55)');
+        snowGlow.addColorStop(1, 'rgba(125, 169, 193, 0)');
         context.fillStyle = snowGlow;
         context.beginPath();
         context.arc(0, 0, flake.radius, 0, Math.PI * 2);
@@ -99,7 +258,7 @@ export default function ChristmasAtmosphere({ children }) {
 
         if (flake.flake) {
           context.lineWidth = 0.55;
-          context.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          context.strokeStyle = 'rgba(53, 105, 142, 0.62)';
           context.beginPath();
           context.moveTo(-flake.radius * 1.7, 0);
           context.lineTo(flake.radius * 1.7, 0);
@@ -129,6 +288,7 @@ export default function ChristmasAtmosphere({ children }) {
 
   return (
     <>
+      <canvas ref={dotsCanvasRef} className="magnetic-dot-canvas" aria-hidden="true" />
       {enabled && <canvas ref={canvasRef} className="christmas-snowfall" aria-hidden="true" />}
       {children}
     </>
