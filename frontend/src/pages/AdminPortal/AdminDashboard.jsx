@@ -540,7 +540,25 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
       {!previewMode && <p className="adm-upload-help"></p>}
       {uploadError && <p className="adm-upload-feedback is-error" role="alert">{uploadError}</p>}
       {uploadSuccess && <p className="adm-upload-feedback is-success" role="status">{uploadSuccess}</p>}
-      <TableCard title="Students" count={resource.loading ? '…' : resource.data.length} description="Student profile records" controls={<><SearchBox value={query} onChange={(value) => { onQuery(value); setPage(1); }} placeholder="Search students" /><FilterSelect label="Filter by class" value={grade} onChange={(value) => { setGrade(value); setPage(1); }} options={[{ value: 'all', label: 'All classes' }, ...grades.map((value) => ({ value, label: value }))]} /><FilterSelect label="Filter by section" value={section} onChange={(value) => { setSection(value); setPage(1); }} options={[{ value: 'all', label: 'All sections' }, ...sections.map((value) => ({ value, label: value }))]} />{!previewMode && <><ExportMenu rows={rows.map((student) => ({ name: displayName(student), student_id: student.user_id, class: student.class_grade, section: student.section, admission_number: student.admission_number, contact: student.registered_phone, account_status: student.is_active ? 'Active' : 'Inactive' }))} title="Student directory" disabled={resource.loading} /><IconButton label="Refresh students" onClick={onRefresh}><ArrowDownToLine size={16} /></IconButton></>}</>}>
+      <TableCard title="Students" count={resource.loading ? '…' : resource.data.length} description="Student profile records" 
+        controls={<><SearchBox value={query} onChange={(value) => { onQuery(value); setPage(1); }} placeholder="Search students" />
+         <FilterSelect label="Filter by class" value={grade} onChange={(value) => { setGrade(value); setPage(1); }} options={[{ value: 'all',
+           label: 'All classes' }, ...grades.map((value) => ({ value, label: value }))]} /><FilterSelect label="Filter by section" value={section} 
+           onChange={(value) => { setSection(value); setPage(1); }} options={[{ value: 'all', label: 'All sections' }, ...sections.map((value) => ({ value, label: value }))]} />
+           {!previewMode && <><ExportMenu
+            rows={rows.map((student) => ({
+              name: displayName(student), 
+              student_id: student.user_id, 
+              class: student.class_grade, 
+              section: student.section, 
+              admission_number: student.admission_number, 
+              contact: student.registered_phone, 
+              temp_password: student.temp_password || '—',
+              account_status: student.is_active ? 'Active' : 'Inactive' 
+              }))} 
+              title="Student directory" 
+              disabled={resource.loading} />
+              <IconButton label="Refresh students" onClick={onRefresh}><ArrowDownToLine size={16} /></IconButton></>}</>}>
         {resource.loading ? <LoadingPanel /> : resource.error ? <ErrorPanel error={resource.error} onRetry={onRetry} /> : rows.length === 0 ? <EmptyState icon={Users} title={resource.data.length ? 'No matching student records.' : 'No student records available yet.'} description={resource.data.length ? 'Try another search or filter.' : previewMode ? 'This read-only preview does not load student records.' : 'When student records are available for this school, they will appear here.'} action={!previewMode && !resource.data.length && <Button variant="outline" onClick={onAdd}><Plus size={15} /> Add student</Button>} /> : <><div className="adm-table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Class</th><th>Admission no.</th><th>Contact</th><th>Account</th><th>Actions</th></tr></thead><tbody>{visible.map((student) => <tr key={student.user_id}><td><div className="adm-person"><Avatar name={displayName(student)} /><strong>{displayName(student)}</strong></div></td><td className="adm-id">{student.user_id}</td><td>{[student.class_grade, student.section].filter(Boolean).join(' · ') || 'Not assigned'}</td><td>{student.admission_number || '—'}</td><td>{student.registered_phone || '—'}</td><td><Status active={student.is_active}>{student.is_active ? 'Active' : 'Inactive'}</Status></td><td><div className="adm-row-actions"><IconButton label={`Edit ${displayName(student)}`} onClick={() => onEdit(student)}><Pencil size={15} /></IconButton><IconButton label={student.is_active ? `Deactivate ${displayName(student)}` : `Reactivate ${displayName(student)}`} onClick={() => onDeactivate(student)}><UserRound size={15} /></IconButton></div></td></tr>)}</tbody></table></div><Pagination count={rows.length} page={page} onChange={setPage} /></>}
       </TableCard>
     </>

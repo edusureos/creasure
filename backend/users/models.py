@@ -8,6 +8,7 @@ def notice_attachment_path(instance, filename):
     extension = Path(filename).suffix.lower()
     return f'notices/school_{instance.school_id}/{uuid4().hex}{extension}'
 
+from django.conf import settings
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, username, password=None, **extra_fields):
@@ -164,3 +165,16 @@ class Attendance(models.Model):
 
     def __str__(self):
         return f"{self.student.username} | {self.date} | {self.status}"    
+
+
+class StudentTemporaryPassword(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="temp_credential",
+    )
+    temp_password = models.CharField(max_length=128)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username} temp credential"    
