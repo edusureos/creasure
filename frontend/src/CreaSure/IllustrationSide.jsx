@@ -12,8 +12,8 @@ export default function IllustrationSide({ className = '' }) {
     >
       <div className="christmas-login-logo w-full max-w-[420px] xl:max-w-[460px] flex items-center justify-center p-6">
         <img
-          src="/creasure-logo-transparent.png"
-          alt="CreaSure - Teachers Teach. CreaSure Ensures."
+          src="/creasure-technologies-logo.png"
+          alt="Creasure Technologies"
           className="w-full h-auto object-contain max-h-[480px]"
         />
         <span className="christmas-login-extra-hats" aria-hidden="true">

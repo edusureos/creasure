@@ -1,70 +1,19 @@
 import React from 'react';
 
-/**
- * CreaSureLogo Component
- * Brand mark featuring the official CreaSure magnifying glass & growth chart emblem,
- * Navy "Edu" + Green "Sure" typography, and tagline: "Teachers Teach. CreaSure Ensures."
- */
-export default function CreaSureLogo({
-  size = 'md',
-  showTagline = true,
-  theme = 'light', // 'light' for light backgrounds, 'dark' for dark backgrounds
-  className = '',
-}) {
-  const isDark = theme === 'dark';
+const logoSizes = {
+  sm: 'w-32 h-16',
+  md: 'w-40 h-20',
+  lg: 'w-52 h-28',
+};
 
-  const iconSizes = {
-    sm: 'w-8 h-8',
-    md: 'w-10 h-10',
-    lg: 'w-12 h-12',
-  };
-
-  const titleSizes = {
-    sm: 'text-xl',
-    md: 'text-2xl',
-    lg: 'text-3xl',
-  };
-
-  const taglineSizes = {
-    sm: 'text-[11px]',
-    md: 'text-xs',
-    lg: 'text-sm',
-  };
-
+export default function CreaSureLogo({ size = 'md', className = '' }) {
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
-      {/* Official Emblem */}
-      <div className={`christmas-logo-mark relative flex-shrink-0 ${iconSizes[size] || iconSizes.md} rounded-xl shadow-xs border border-slate-200/80 bg-white p-0.5`}>
-        <img
-          src="/creasure-logo.jpg"
-          alt="CreaSure"
-          className="w-full h-full object-contain"
-        />
-      </div>
-
-      {/* Brand Text & Tagline */}
-      <div className="flex flex-col">
-        <div className="flex items-center gap-1 leading-none">
-          <span
-            className={`font-extrabold tracking-tight font-heading ${
-              titleSizes[size] || titleSizes.md
-            } ${isDark ? 'text-white' : 'text-[#0A192F]'}`}
-          >
-            Edu<span className="text-pla-700">Sure</span>
-          </span>
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-pla-700 mb-2 ml-0.5" />
-        </div>
-
-        {showTagline && (
-          <p
-            className={`font-medium tracking-tight mt-0.5 ${
-              taglineSizes[size] || taglineSizes.md
-            } ${isDark ? 'text-slate-300' : 'text-slate-500'}`}
-          >
-            Teachers Teach. CreaSure Ensures.
-          </p>
-        )}
-      </div>
+    <div className={`christmas-logo-mark relative flex-shrink-0 ${logoSizes[size] || logoSizes.md} ${className}`}>
+      <img
+        src="/creasure-technologies-logo.png"
+        alt="Creasure Technologies"
+        className="h-full w-full object-contain"
+      />
     </div>
   );
 }

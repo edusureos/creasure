@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -25,7 +25,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import './technology-site.css';
 
 const navigation = [
@@ -90,10 +90,10 @@ const portalModules = [
 ];
 
 const team = [
-  { name: 'Prince Chaudhary', role: 'Founder' },
-  { name: 'Rajkumar Kushwaha', role: 'Manager' },
-  { name: 'Anushka Sharma', role: 'Frontend Head' },
-  { name: 'Radhika Singhal', role: 'Backend Head' },
+  { name: 'Prince Chaudhary', role: 'Founder', image: '/team/prince-chaudhary.jpg' },
+  { name: 'Rajkumar Kushwaha', role: 'Manager', image: '/team/rajkumar-kushwaha.jpg' },
+  { name: 'Anushka Sharma', role: 'Frontend Head', image: '/team/anushka-sharma.jpg' },
+  { name: 'Radhika Singhal', role: 'Backend Head', image: '/team/radhika-singhal.jpg' },
 ];
 
 const routes = {
@@ -131,16 +131,10 @@ const pageMetadata = {
   terms: ['Terms — Creasure Technologies', 'Terms information for the Creasure Technologies public website.'],
 };
 
-function Brand({ compact = false }) {
+function Brand() {
   return (
     <a className="ct-brand" href="/" aria-label="Creasure Technologies home">
-      <span className="ct-brand-mark" aria-hidden="true">
-        <img src="/creasure-logo-transparent.png" alt="" />
-      </span>
-      <span className="ct-brand-copy">
-        <strong>CREASURE</strong>
-        {!compact && <small>TECHNOLOGIES</small>}
-      </span>
+      <img className="ct-brand-logo" src="/creasure-technologies-logo.png" alt="" />
     </a>
   );
 }
@@ -214,15 +208,15 @@ function SiteFooter() {
   );
 }
 
-function Reveal({ children, className = '', delay = 0, as = 'div', ...props }) {
+function Reveal({ children, className = '', delay = 0, as = 'div', pop = false, ...props }) {
   const reduceMotion = useReducedMotion();
   const Component = motion[as] || motion.div;
   return (
     <Component
       className={className}
-      initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
+      initial={reduceMotion ? false : { opacity: 0, y: pop ? 24 : 18, ...(pop ? { scale: 0.9 } : {}) }}
+      whileInView={{ opacity: 1, y: 0, ...(pop ? { scale: 1 } : {}) }}
+      viewport={{ once: true, amount: pop ? 0.55 : 0.14 }}
       transition={{ duration: reduceMotion ? 0 : 0.55, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       {...props}
     >
@@ -363,14 +357,18 @@ function UniverseCard({ number, icon: Icon, title, description, href, status }) 
 function TeamCards({ preview = false }) {
   const visibleTeam = preview ? team.slice(0, 3) : team;
   return (
-    <div className={`ct-team-grid${preview ? ' ct-team-grid-preview' : ''}`}>
+    <div className={`ct-team-grid${preview ? ' ct-team-grid-preview' : ' ct-team-path-stations'}`}>
       {visibleTeam.map((member, index) => {
         const initials = member.name.split(' ').map((part) => part[0]).join('');
         return (
-          <Reveal className="ct-team-card" key={member.name} delay={index * 0.06}>
-            <div className={`ct-team-monogram ct-team-monogram-${index + 1}`} aria-hidden="true">
-              <span>{initials}</span><i />
-            </div>
+          <Reveal className={`ct-team-card${preview ? '' : ' ct-team-card-featured'}`} key={member.name} delay={index * 0.06} pop={!preview}>
+            {preview ? (
+              <div className={`ct-team-monogram ct-team-monogram-${index + 1}`} aria-hidden="true">
+                <span>{initials}</span><i />
+              </div>
+            ) : (
+              <img className="ct-team-photo" src={member.image} alt={`Portrait of ${member.name}`} loading="lazy" />
+            )}
             <div className="ct-team-card-copy">
               <span className="ct-team-index">0{index + 1} / TEAM</span>
               <h3>{member.name}</h3>
@@ -381,6 +379,76 @@ function TeamCards({ preview = false }) {
         );
       })}
     </div>
+  );
+}
+
+function TeamScrollSection({ children }) {
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const [trackMetrics, setTrackMetrics] = useState({ scrollDistance: 0 });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end end'],
+  });
+  const scrollX = useTransform(scrollYProgress, [0, 1], [0, -trackMetrics.scrollDistance]);
+  const x = useSpring(scrollX, { stiffness: 55, damping: 30, mass: 1.2 });
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return undefined;
+
+    let measurementFrame = 0;
+    const measure = () => {
+      cancelAnimationFrame(measurementFrame);
+      measurementFrame = requestAnimationFrame(() => {
+        const scrollDistance = Math.max(0, track.scrollWidth - track.clientWidth);
+        setTrackMetrics((current) => current.scrollDistance === scrollDistance ? current : { ...current, scrollDistance });
+      });
+    };
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
+    if (track.firstElementChild) resizeObserver.observe(track.firstElementChild);
+    return () => {
+      resizeObserver.disconnect();
+      cancelAnimationFrame(measurementFrame);
+    };
+  }, [reduceMotion]);
+
+  const sectionClass = `ct-team-scroll-section${reduceMotion ? ' is-static' : ''}`;
+  const sectionStyle = {
+    '--ct-team-scroll-runway': `${reduceMotion ? 0 : trackMetrics.scrollDistance * 2.5}px`,
+  };
+
+  return (
+    <section ref={sectionRef} className={sectionClass} style={sectionStyle}>
+      <div ref={viewportRef} className="ct-team-scroll-viewport ct-container">
+        <p className="ct-team-scroll-cue">Scroll down to follow the team path <ArrowRight size={14} aria-hidden="true" /></p>
+        <motion.div
+          ref={trackRef}
+          className="ct-team-scroll-track"
+          style={{ x: reduceMotion ? 0 : x }}
+        >
+          <div className="ct-team-scroll-content">
+            <svg className="ct-team-path-art" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+              <path className="ct-team-path-outline ct-team-path-desktop" d="M95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380" />
+              <path className="ct-team-path-line ct-team-path-desktop" d="M95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380" />
+              <path className="ct-team-path-highlight ct-team-path-desktop" d="M95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380" />
+              <path className="ct-team-path-outline ct-team-path-mobile" d="M110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330" />
+              <path className="ct-team-path-line ct-team-path-mobile" d="M110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330" />
+              <path className="ct-team-path-highlight ct-team-path-mobile" d="M110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330" />
+            </svg>
+            {children}
+          </div>
+        </motion.div>
+      </div>
+    </section>
   );
 }
 
@@ -602,10 +670,12 @@ function ProjectsPage() {
 function TeamPage() {
   return (
     <>
-      <PageIntro eyebrow="Our team" title={<>People bringing<br /><span>ideas to life.</span></>} copy="The names and roles below are shared by Creasure Technologies. Personal biographies and portraits can be added when approved materials are available." />
-      <section className="ct-section ct-team-page-section ct-container">
+      <PageIntro eyebrow="Our team" title={<>People bringing<br /><span>ideas to life.</span></>} copy="Meet the people behind our work. Scroll down to follow the curved path as each profile appears." />
+      <TeamScrollSection>
         <TeamCards />
-        <div className="ct-team-note"><Users size={17} /><p>Profiles currently show only the names and roles provided. No personal photographs or additional role descriptions were supplied.</p></div>
+      </TeamScrollSection>
+      <section className="ct-section ct-team-page-section ct-container">
+        <div className="ct-team-note"><Users size={17} /><p>Names, roles, and portraits are shared by the Creasure Technologies team.</p></div>
       </section>
     </>
   );

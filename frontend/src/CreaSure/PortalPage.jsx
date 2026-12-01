@@ -250,7 +250,7 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
     <div className="creasure-portal min-h-screen w-full bg-slate-50/60 flex flex-col text-slate-800 antialiased font-sans relative selection:bg-pla-500/15 selection:text-pla-900">
       <header className="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-8 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-6">
-          <CreaSureLogo size="sm" showTagline={false} />
+          <CreaSureLogo size="sm" />
           <button
             type="button"
             onClick={() => {
