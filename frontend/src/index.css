@@ -16,12 +16,12 @@
 :root {
   --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --color-edusure-navy: #0A192F;
-  --color-edusure-green: #1479b1;
-  --color-edusure-border: #bfd3e1;
-  --color-edusure-accent: #ffc943;
-  --color-edusure-ink: #101923;
-  --radius-edusure-card: 1.1rem;
+  --color-creasure-navy: #0A192F;
+  --color-creasure-green: #1479b1;
+  --color-creasure-border: #bfd3e1;
+  --color-creasure-accent: #ffc943;
+  --color-creasure-ink: #101923;
+  --radius-creasure-card: 1.1rem;
   --clay-canvas: #f7f2e8;
   --clay-surface: #fffdf7;
   --clay-card-bg: var(--clay-surface);
@@ -34,7 +34,7 @@
 body {
   font-family: var(--font-body);
   background-color: var(--clay-canvas);
-  color: var(--color-edusure-navy);
+  color: var(--color-creasure-navy);
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -55,15 +55,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 [class~="bg-white"][class~="rounded-xl"] {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   background: var(--clay-card-bg);
   box-shadow: var(--clay-shadow-raised);
 }
 
 [class~="bg-white"][class~="rounded-2xl"],
 [class~="bg-white"][class~="rounded-3xl"] {
-  border: 1.5px solid var(--color-edusure-ink);
-  border-radius: var(--radius-edusure-card);
+  border: 1.5px solid var(--color-creasure-ink);
+  border-radius: var(--radius-creasure-card);
   background: var(--clay-card-bg);
   box-shadow: var(--clay-shadow-raised), inset 1px 1px 0 rgb(255 255 255 / 72%);
 }
@@ -103,45 +103,45 @@ h1, h2, h3, h4, h5, h6 {
   --clay-edge-start: #4bb3ed;
   --clay-edge-end: #101923;
   padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 2px solid var(--color-edusure-ink);
+  border: 2px solid var(--color-creasure-ink);
   border-radius: 1.75rem;
   background: var(--clay-card-bg);
-  box-shadow: 8px 8px 0 var(--color-edusure-accent);
+  box-shadow: 8px 8px 0 var(--color-creasure-accent);
 }
 
-.edusure-portal {
+.creasure-portal {
   background-color: transparent;
   background-image: none;
 }
 
-.edusure-portal > header {
-  border-bottom: 2px solid var(--color-edusure-ink);
+.creasure-portal > header {
+  border-bottom: 2px solid var(--color-creasure-ink);
   background: rgb(255 253 247 / 95%);
   box-shadow: 0 4px 0 rgb(16 25 35 / 8%);
 }
 
-.edusure-portal > main {
+.creasure-portal > main {
   padding-top: clamp(1.5rem, 3vw, 2.75rem);
   padding-bottom: 3rem;
 }
 
-.edusure-portal aside[aria-label] {
-  border-color: var(--color-edusure-ink);
+.creasure-portal aside[aria-label] {
+  border-color: var(--color-creasure-ink);
   background: var(--clay-surface);
   box-shadow: 6px 6px 0 rgb(16 25 35 / 12%);
 }
 
-.edusure-portal input:not([type="checkbox"]),
-.edusure-portal select,
-.edusure-portal textarea {
-  border-color: var(--color-edusure-ink);
+.creasure-portal input:not([type="checkbox"]),
+.creasure-portal select,
+.creasure-portal textarea {
+  border-color: var(--color-creasure-ink);
   border-radius: .65rem;
   background-color: #fffdf7;
 }
 
-.edusure-portal input:focus-visible,
-.edusure-portal select:focus-visible,
-.edusure-portal textarea:focus-visible {
+.creasure-portal input:focus-visible,
+.creasure-portal select:focus-visible,
+.creasure-portal textarea:focus-visible {
   border-color: #1479b1;
   outline: 3px solid rgb(35 152 210 / 20%);
   outline-offset: 1px;
@@ -208,21 +208,21 @@ h1, h2, h3, h4, h5, h6 {
   animation: pulseGlow 8s ease-in-out infinite;
 }
 
-.edusure-modal-backdrop {
-  animation: edusure-fade-in 160ms ease-out both;
+.creasure-modal-backdrop {
+  animation: creasure-fade-in 160ms ease-out both;
 }
 
-.edusure-modal-panel {
-  animation: edusure-modal-in 180ms ease-out both;
-  border-color: var(--color-edusure-border);
-  border-radius: var(--radius-edusure-card);
+.creasure-modal-panel {
+  animation: creasure-modal-in 180ms ease-out both;
+  border-color: var(--color-creasure-border);
+  border-radius: var(--radius-creasure-card);
 }
 
-.edusure-brand-accent {
-  color: var(--color-edusure-green);
+.creasure-brand-accent {
+  color: var(--color-creasure-green);
 }
 
-@keyframes edusure-fade-in {
+@keyframes creasure-fade-in {
   from {
     opacity: 0;
   }
@@ -231,7 +231,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-@keyframes edusure-modal-in {
+@keyframes creasure-modal-in {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.99);

@@ -34,18 +34,18 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-sidebar {
-  border-right: 2px solid var(--color-edusure-ink);
+  border-right: 2px solid var(--color-creasure-ink);
   background: var(--clay-surface);
   box-shadow: 4px 0 0 rgb(16 25 35 / 8%);
 }
 
 .adm-app .adm-sidebar-brand {
   height: 82px;
-  border-bottom: 1.5px solid var(--color-edusure-ink);
+  border-bottom: 1.5px solid var(--color-creasure-ink);
 }
 
 .adm-app .adm-brand img {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 9px;
 }
 
@@ -76,12 +76,12 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-nav-item:hover {
-  border-color: var(--color-edusure-ink);
+  border-color: var(--color-creasure-ink);
   background: #fff9e9;
 }
 
 .adm-app .adm-nav-item.active {
-  border-color: var(--color-edusure-ink);
+  border-color: var(--color-creasure-ink);
   background: #dff3ff;
   color: var(--adm-navy);
 }
@@ -96,13 +96,13 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-sidebar-footer {
-  border-top: 1.5px solid var(--color-edusure-ink);
+  border-top: 1.5px solid var(--color-creasure-ink);
   background: #f7f2e8;
 }
 
 .adm-app .adm-topbar {
   height: 72px;
-  border-bottom: 2px solid var(--color-edusure-ink);
+  border-bottom: 2px solid var(--color-creasure-ink);
   background: rgb(255 253 247 / 96%);
   box-shadow: 0 4px 0 rgb(16 25 35 / 7%);
 }
@@ -175,7 +175,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .adm-shortcut-card,
 .adm-app .adm-modal,
 .adm-app .adm-auth-card {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 12px;
   background: var(--clay-surface);
   box-shadow: 4px 4px 0 rgb(16 25 35 / 13%);
@@ -189,7 +189,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .adm-metric-card:hover,
 .adm-app .adm-shortcut-card:hover {
   transform: translate(-1px, -1px);
-  border-color: var(--color-edusure-ink);
+  border-color: var(--color-creasure-ink);
   box-shadow: 6px 6px 0 rgb(16 25 35 / 15%);
 }
 
@@ -214,7 +214,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .adm-settings-mark,
 .adm-app .adm-state-error .adm-state-icon,
 .adm-app .fee-feature-icon {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 9px;
   background: #dff3ff;
   color: var(--adm-green-dark);
@@ -266,8 +266,8 @@ body.christmas-enabled .christmas-login-scene section {
 
 .adm-app .adm-table-scroll th {
   height: 43px;
-  border-top: 1.5px solid var(--color-edusure-ink);
-  border-bottom: 1.5px solid var(--color-edusure-ink);
+  border-top: 1.5px solid var(--color-creasure-ink);
+  border-bottom: 1.5px solid var(--color-creasure-ink);
   color: #40566b;
   font-size: 10px;
   font-weight: 750;
@@ -294,7 +294,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .adm-attendance-field select,
 .adm-app .adm-attendance-field input,
 .adm-app .adm-attendance-remarks {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 8px;
   background: #fffdf7;
   box-shadow: none;
@@ -315,7 +315,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .adm-button {
   min-height: 40px;
   padding-inline: 15px;
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 8px;
   background: var(--adm-navy);
   box-shadow: 3px 3px 0 rgb(16 25 35 / 20%);
@@ -335,20 +335,20 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-button-outline:hover:not(:disabled) {
-  border-color: var(--color-edusure-ink);
+  border-color: var(--color-creasure-ink);
   background: #fff2c7;
   color: var(--adm-navy);
 }
 
 .adm-app .adm-icon-button:hover:not(:disabled) {
-  border-color: var(--color-edusure-ink);
+  border-color: var(--color-creasure-ink);
   background: #eaf6ff;
   color: var(--adm-navy);
 }
 
 .adm-app .adm-pagination {
   min-height: 52px;
-  border-top: 1.5px solid var(--color-edusure-ink);
+  border-top: 1.5px solid var(--color-creasure-ink);
   color: #6d7f91;
   font-size: 10px;
 }
@@ -391,7 +391,7 @@ body.christmas-enabled .christmas-login-scene section {
 
 .adm-app .adm-export-trigger {
   min-height: 38px;
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 8px;
   background: #fffdf7;
   color: #105f8e;
@@ -400,7 +400,7 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-export-dropdown {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 9px;
   background: var(--clay-surface);
   box-shadow: 4px 4px 0 rgb(16 25 35 / 16%);
@@ -435,7 +435,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-detail-stat-card,
 .adm-app .fee-detail-cat-card,
 .adm-app .fee-invoice-summary-card {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 10px;
   background: var(--clay-surface);
   box-shadow: 4px 4px 0 rgb(16 25 35 / 12%);
@@ -450,7 +450,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-struct-primary,
 .adm-app .fee-modal-save-btn,
 .adm-app .fee-assign-btn {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 7px;
   background: var(--adm-navy);
   box-shadow: 3px 3px 0 rgb(16 25 35 / 16%);
@@ -467,7 +467,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-secondary-button,
 .adm-app .fee-struct-secondary,
 .adm-app .fee-modal-cancel-btn {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 7px;
   background: var(--clay-surface);
   color: var(--adm-navy);
@@ -476,7 +476,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-modal,
 .adm-app .fee-popup-modal,
 .adm-app .fee-custom-class-modal {
-  border: 2px solid var(--color-edusure-ink);
+  border: 2px solid var(--color-creasure-ink);
   border-radius: 12px;
   background: var(--clay-surface);
   box-shadow: 8px 8px 0 rgb(16 25 35 / 25%);
@@ -485,7 +485,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-modal-head,
 .adm-app .fee-custom-class-header,
 .adm-app .fee-popup-modal .fee-types-banner {
-  border-bottom: 1.5px solid var(--color-edusure-ink);
+  border-bottom: 1.5px solid var(--color-creasure-ink);
   background: #eaf6ff;
   color: var(--adm-navy);
   box-shadow: none;
@@ -497,7 +497,7 @@ body.christmas-enabled .christmas-login-scene section {
 .adm-app .fee-search input,
 .adm-app .fee-class-search-box input,
 .adm-app .fee-popup-input {
-  border: 1.5px solid var(--color-edusure-ink);
+  border: 1.5px solid var(--color-creasure-ink);
   border-radius: 7px;
   background: #fffdf7;
   box-shadow: none;
@@ -516,7 +516,7 @@ body.christmas-enabled .christmas-login-scene section {
 
 .adm-app .fee-types-table th,
 .adm-app .fee-struct-card table th {
-  border-bottom: 1.5px solid var(--color-edusure-ink);
+  border-bottom: 1.5px solid var(--color-creasure-ink);
   background: #eaf6ff;
   color: #40566b;
 }

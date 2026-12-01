@@ -87,10 +87,10 @@ export default function LoginForm({ onLogin }) {
       <div className="mb-8">
         <h1 className="text-3xl sm:text-4xl xl:text-[2.6rem] font-extrabold text-[#0A192F] tracking-tight font-heading leading-tight">
           Teachers Teach. <br />
-          <span className="text-pla-700">EduSure Ensures.</span>
+          <span className="text-pla-700">CreaSure Ensures.</span>
         </h1>
         <p className="text-sm text-slate-500 mt-3 font-normal leading-relaxed">
-           Sign in to continue to your EduSure account.
+           Sign in to continue to your CreaSure account.
         </p>
       </div>
 
@@ -108,7 +108,7 @@ export default function LoginForm({ onLogin }) {
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <InputField
-          id="edusure-user-id"
+          id="creasure-user-id"
           label="User ID"
           name="userId"
           value={userId}
@@ -126,7 +126,7 @@ export default function LoginForm({ onLogin }) {
 
         <div>
           <PasswordField
-            id="edusure-password"
+            id="creasure-password"
             label="Password"
             name="password"
             value={password}

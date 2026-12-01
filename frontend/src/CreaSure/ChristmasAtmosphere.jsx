@@ -21,7 +21,7 @@ function createSnowflake(width, height) {
   };
 }
 
-export default function ChristmasAtmosphere({ children }) {
+export default function ChristmasAtmosphere({ children, seasonal = true, theme = 'light' }) {
   const canvasRef = useRef(null);
   const dotsCanvasRef = useRef(null);
 
@@ -33,8 +33,8 @@ export default function ChristmasAtmosphere({ children }) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const spacing = 14;
     const dotRadius = 0.75;
-    const fieldRadius = 130;
-    const maxPull = 9;
+    const fieldRadius = 170;
+    const maxPull = 17;
     let pixelRatio = 1;
     let width = 0;
     let height = 0;
@@ -56,7 +56,7 @@ export default function ChristmasAtmosphere({ children }) {
           context.arc(x, y, dotRadius, 0, Math.PI * 2);
         }
       }
-      context.fillStyle = 'rgba(122, 106, 81, 0.22)';
+      context.fillStyle = theme === 'dark' ? 'rgba(151, 190, 222, 0.24)' : 'rgba(16, 18, 22, 0.3)';
       context.fill();
     }
 
@@ -87,9 +87,18 @@ export default function ChristmasAtmosphere({ children }) {
       context.fill();
       context.restore();
 
+      const fieldGlow = context.createRadialGradient(x, y, 0, x, y, fieldRadius);
+      fieldGlow.addColorStop(0, theme === 'dark' ? 'rgba(56, 189, 248, 0.09)' : 'rgba(20, 121, 177, 0.055)');
+      fieldGlow.addColorStop(1, theme === 'dark' ? 'rgba(56, 189, 248, 0)' : 'rgba(20, 121, 177, 0)');
+      context.fillStyle = fieldGlow;
+      context.beginPath();
+      context.arc(x, y, fieldRadius, 0, Math.PI * 2);
+      context.fill();
+
       const startX = spacing / 2 + Math.ceil((left - spacing / 2) / spacing) * spacing;
       const startY = spacing / 2 + Math.ceil((top - spacing / 2) / spacing) * spacing;
       context.beginPath();
+      const coreDots = [];
       for (let dotX = startX; dotX <= left + size; dotX += spacing) {
         for (let dotY = startY; dotY <= top + size; dotY += spacing) {
           const dx = x - dotX;
@@ -99,16 +108,28 @@ export default function ChristmasAtmosphere({ children }) {
 
           let movedX = dotX;
           let movedY = dotY;
+          let proximity = 0;
           if (distance > 0 && distance < fieldRadius) {
-            const pull = ((1 - distance / fieldRadius) ** 2) * maxPull;
+            proximity = 1 - distance / fieldRadius;
+            const pull = (proximity ** 1.35) * maxPull;
             movedX += (dx / distance) * pull;
             movedY += (dy / distance) * pull;
           }
-          context.moveTo(movedX + dotRadius, movedY);
-          context.arc(movedX, movedY, dotRadius, 0, Math.PI * 2);
+          const radius = dotRadius + proximity * 0.45;
+          context.moveTo(movedX + radius, movedY);
+          context.arc(movedX, movedY, radius, 0, Math.PI * 2);
+          if (proximity > 0.55) coreDots.push({ x: movedX, y: movedY, radius });
         }
       }
-      context.fillStyle = 'rgba(122, 106, 81, 0.22)';
+      context.fillStyle = theme === 'dark' ? 'rgba(183, 213, 237, 0.3)' : 'rgba(69, 78, 91, 0.3)';
+      context.fill();
+      context.beginPath();
+      coreDots.forEach(({ x: dotX, y: dotY, radius }) => {
+        const emphasizedRadius = radius + 0.2;
+        context.moveTo(dotX + emphasizedRadius, dotY);
+        context.arc(dotX, dotY, emphasizedRadius, 0, Math.PI * 2);
+      });
+      context.fillStyle = theme === 'dark' ? 'rgba(213, 234, 250, 0.42)' : 'rgba(69, 78, 91, 0.42)';
       context.fill();
       lastField = { x, y };
     }
@@ -129,8 +150,8 @@ export default function ChristmasAtmosphere({ children }) {
     function animate() {
       const deltaX = targetX - cursorX;
       const deltaY = targetY - cursorY;
-      cursorX += deltaX * 0.28;
-      cursorY += deltaY * 0.28;
+      cursorX += deltaX * 0.24;
+      cursorY += deltaY * 0.24;
       drawMagneticField(cursorX, cursorY);
 
       if (Math.abs(deltaX) > 0.25 || Math.abs(deltaY) > 0.25) {
@@ -181,10 +202,10 @@ export default function ChristmasAtmosphere({ children }) {
       document.documentElement.removeEventListener('pointerleave', releasePointer);
       if (frameId) window.cancelAnimationFrame(frameId);
     };
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!seasonal || !enabled) return undefined;
     document.body.classList.add('christmas-enabled');
 
     const canvas = canvasRef.current;
@@ -284,12 +305,12 @@ export default function ChristmasAtmosphere({ children }) {
       window.removeEventListener('resize', resize);
       document.body.classList.remove('christmas-enabled');
     };
-  }, []);
+  }, [seasonal]);
 
   return (
     <>
       <canvas ref={dotsCanvasRef} className="magnetic-dot-canvas" aria-hidden="true" />
-      {enabled && <canvas ref={canvasRef} className="christmas-snowfall" aria-hidden="true" />}
+      {seasonal && enabled && <canvas ref={canvasRef} className="christmas-snowfall" aria-hidden="true" />}
       {children}
     </>
   );

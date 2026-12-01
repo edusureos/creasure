@@ -55,8 +55,8 @@ def _get_or_create_school_config(school_id):
     config, _ = SchoolPaymentConfig.objects.get_or_create(
         school_id=school_id,
         defaults={
-            "school_name": f"EduSure School ({school_id})",
-            "upi_payee_name": f"EduSure School {school_id}",
+            "school_name": f"CreaSure School ({school_id})",
+            "upi_payee_name": f"CreaSure School {school_id}",
         },
     )
     return config

@@ -1779,7 +1779,7 @@
 }
 
 /* ==========================================================================
-   Fees Types Feature Page & Popup Modal (EduSure Claymorphism Theme)
+   Fees Types Feature Page & Popup Modal (CreaSure Claymorphism Theme)
    ========================================================================== */
 
 .fee-types-page {
@@ -1802,7 +1802,7 @@
   --clay-edge-start: rgb(191 148 45 / 40%);
   --clay-edge-end: rgb(191 148 45 / 18%);
   border: 1px solid transparent;
-  border-radius: var(--radius-edusure-card, 1.5rem);
+  border-radius: var(--radius-creasure-card, 1.5rem);
   background:
     linear-gradient(var(--clay-card-bg), var(--clay-card-bg)) padding-box,
     linear-gradient(135deg, var(--clay-edge-start), rgb(255 255 255 / 92%) 48%, var(--clay-edge-end)) border-box;
@@ -1811,7 +1811,7 @@
   transition: box-shadow 180ms ease, transform 180ms ease;
 }
 
-/* EduSure Signature Clay Banner Header */
+/* CreaSure Signature Clay Banner Header */
 .fee-types-banner {
   background: linear-gradient(135deg, #fff8e6 0%, #fff1c8 58%, #f6e5b8 100%);
   color: #26364a;
@@ -2038,7 +2038,7 @@
 }
 
 /* ==========================================================================
-   Modal Pop-up (Claymorphism & EduSure Signature Design)
+   Modal Pop-up (Claymorphism & CreaSure Signature Design)
    ========================================================================== */
 
 .fee-popup-backdrop {
@@ -2051,7 +2051,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  animation: edusure-fade-in 160ms ease-out both;
+  animation: creasure-fade-in 160ms ease-out both;
 }
 
 .fee-popup-modal {
@@ -2062,18 +2062,18 @@
     linear-gradient(var(--clay-card-bg), var(--clay-card-bg)) padding-box,
     linear-gradient(135deg, var(--clay-edge-start), rgb(255 255 255 / 92%) 48%, var(--clay-edge-end)) border-box;
   border: 1px solid transparent;
-  border-radius: var(--radius-edusure-card, 1.5rem);
+  border-radius: var(--radius-creasure-card, 1.5rem);
   width: min(640px, 100%);
   overflow: hidden;
   box-shadow: 0 25px 60px rgba(10, 25, 47, 0.35), 12px 14px 28px rgba(148, 163, 184, 0.2), -8px -8px 24px rgba(255, 255, 255, 0.9);
-  animation: edusure-modal-in 180ms ease-out both;
+  animation: creasure-modal-in 180ms ease-out both;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
 }
 
 .fee-popup-modal .fee-types-banner {
-  border-radius: calc(var(--radius-edusure-card, 1.5rem) - 1px) calc(var(--radius-edusure-card, 1.5rem) - 1px) 0 0;
+  border-radius: calc(var(--radius-creasure-card, 1.5rem) - 1px) calc(var(--radius-creasure-card, 1.5rem) - 1px) 0 0;
 }
 
 .fee-popup-body {
@@ -2721,7 +2721,7 @@
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 25px 60px rgba(10, 25, 47, 0.35);
-  animation: edusure-modal-in 180ms ease-out both;
+  animation: creasure-modal-in 180ms ease-out both;
   display: flex;
   flex-direction: column;
 }

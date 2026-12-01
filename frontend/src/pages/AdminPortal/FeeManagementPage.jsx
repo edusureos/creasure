@@ -79,7 +79,7 @@ const DEFAULT_FEE_TYPES = [
 
 function getStoredFeeTypes() {
   try {
-    const raw = localStorage.getItem('edusure_fee_types');
+    const raw = localStorage.getItem('creasure_fee_types');
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -92,7 +92,7 @@ function getStoredFeeTypes() {
 
 function saveStoredFeeTypes(types) {
   try {
-    localStorage.setItem('edusure_fee_types', JSON.stringify(types));
+    localStorage.setItem('creasure_fee_types', JSON.stringify(types));
   } catch (err) {
     console.error('Failed to save fee types to localStorage:', err);
   }
@@ -708,7 +708,7 @@ function inferClassGroup(gradeStr) {
   return 'Other Classes';
 }
 
-const CUSTOM_CLASSES_KEY = 'edusure_custom_classes';
+const CUSTOM_CLASSES_KEY = 'creasure_custom_classes';
 
 function getStoredCustomClasses() {
   try {

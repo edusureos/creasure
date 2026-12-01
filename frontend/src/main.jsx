@@ -1,24 +1,55 @@
-const API_ORIGIN = import.meta.env.PROD ? 'https://edusure-backend.onrender.com' : '';
-if (API_ORIGIN) {
-  const origFetch = window.fetch.bind(window);
-  window.fetch = (input, init) => {
-    if (typeof input === 'string' && input.startsWith('/api/')) {
-      input = `${API_ORIGIN}${input}`;
-    }
-    return origFetch(input, init);
-  };
-}
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import ChristmasAtmosphere from './Edusure/ChristmasAtmosphere.jsx'
-import App from './App.jsx'
-import './visual-redesign.css'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ChristmasAtmosphere>
-      <App />
-    </ChristmasAtmosphere>
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root'));
+const path = window.location.pathname.replace(/\/+$/, '') || '/';
+const portalPaths = new Set(['/login', '/login.html', '/admin-portal']);
+
+async function mountApplication() {
+  if (portalPaths.has(path)) {
+    document.body.classList.remove('company-site-page');
+    await Promise.all([
+      import('./index.css'),
+      import('./visual-redesign.css'),
+    ]);
+
+    const [{ default: ChristmasAtmosphere }, { default: App }] = await Promise.all([
+      import('./CreaSure/ChristmasAtmosphere.jsx'),
+      import('./App.jsx'),
+    ]);
+    const apiOrigin = import.meta.env.PROD ? 'https://edusure-backend.onrender.com' : '';
+    if (apiOrigin) {
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        if (typeof input === 'string' && input.startsWith('/api/')) {
+          input = `${apiOrigin}${input}`;
+        }
+        return originalFetch(input, init);
+      };
+    }
+
+    root.render(
+      <StrictMode>
+        <ChristmasAtmosphere>
+          <App />
+        </ChristmasAtmosphere>
+      </StrictMode>,
+    );
+    return;
+  }
+
+  document.body.classList.add('company-site-page');
+  const [{ default: TechnologySite }, { default: ChristmasAtmosphere }] = await Promise.all([
+    import('./company/TechnologySite.jsx'),
+    import('./CreaSure/ChristmasAtmosphere.jsx'),
+  ]);
+  root.render(
+    <StrictMode>
+      <ChristmasAtmosphere seasonal={false} theme="light">
+        <TechnologySite />
+      </ChristmasAtmosphere>
+    </StrictMode>,
+  );
+}
+
+mountApplication();

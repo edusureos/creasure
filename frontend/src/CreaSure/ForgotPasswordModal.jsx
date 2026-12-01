@@ -3,7 +3,7 @@ import { X, KeyRound, Mail, ArrowLeft, Loader2, ShieldAlert } from 'lucide-react
 
 /**
  * ForgotPasswordModal Component
- * Interactive recovery dialog allowing users to initiate a password reset link for EduSure.
+ * Interactive recovery dialog allowing users to initiate a password reset link for CreaSure.
  */
 export default function ForgotPasswordModal({ isOpen, onClose }) {
   const [identifier, setIdentifier] = useState('');
@@ -76,7 +76,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }) {
                   Reset Password
                 </h3>
                 <p className="text-xs text-slate-500">
-                  EduSure Account Recovery System
+                  CreaSure Account Recovery System
                 </p>
               </div>
             </div>

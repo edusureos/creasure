@@ -16,7 +16,7 @@ import {
   ChevronRight,
   BookOpen,
 } from 'lucide-react';
-import EduSureLogo from './EduSureLogo';
+import CreaSureLogo from './CreaSureLogo';
 import ContactUs from './ContactUs';
 import ProgressReportGraph from './ProgressReportGraph';
 import EmptyState from './EmptyState';
@@ -247,10 +247,10 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
   }
 
   return (
-    <div className="edusure-portal min-h-screen w-full bg-slate-50/60 flex flex-col text-slate-800 antialiased font-sans relative selection:bg-pla-500/15 selection:text-pla-900">
+    <div className="creasure-portal min-h-screen w-full bg-slate-50/60 flex flex-col text-slate-800 antialiased font-sans relative selection:bg-pla-500/15 selection:text-pla-900">
       <header className="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-8 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-6">
-          <EduSureLogo size="sm" showTagline={false} />
+          <CreaSureLogo size="sm" showTagline={false} />
           <button
             type="button"
             onClick={() => {
@@ -311,17 +311,17 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
       <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="edusure-brand-accent text-[11px] font-bold uppercase tracking-[0.16em]">
-              EduSure Student Portal
+            <p className="creasure-brand-accent text-[11px] font-bold uppercase tracking-[0.16em]">
+              CreaSure Student Portal
             </p>
             
           </div>
         </div>
 
         <div className="relative isolate overflow-hidden w-full bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5 clay-tone-mint">
-          <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[var(--color-edusure-green)] to-pla-300" />
+          <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[var(--color-creasure-green)] to-pla-300" />
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-pla-100 bg-pla-50 text-[var(--color-edusure-green)] flex items-center justify-center shrink-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border border-pla-100 bg-pla-50 text-[var(--color-creasure-green)] flex items-center justify-center shrink-0">
               <User className="w-7 h-7" />
             </div>
             <div className="space-y-1">
@@ -646,21 +646,21 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="edusure-modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="creasure-modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
             onClick={() => setActiveModal(null)}
           />
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="academic-modal-title"
-            className={`edusure-modal-panel relative w-full ${activeModal === 'progress-report' ? 'max-w-2xl' : 'max-w-lg'} max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-6 z-10`}
+            className={`creasure-modal-panel relative w-full ${activeModal === 'progress-report' ? 'max-w-2xl' : 'max-w-lg'} max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-slate-200 p-5 sm:p-6 z-10`}
           >
             <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100">
               <div>
                 <h3 id="academic-modal-title" className="text-base font-bold text-[#0A192F] capitalize font-heading">
                   {activeModal.replaceAll('-', ' ')}
                 </h3>
-                <p className="text-[11px] text-slate-400">EduSure Academic Portal</p>
+                <p className="text-[11px] text-slate-400">CreaSure Academic Portal</p>
               </div>
               <button
                 type="button"

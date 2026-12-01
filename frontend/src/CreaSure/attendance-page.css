@@ -48,7 +48,7 @@
 }
 
 .attendance-breadcrumb>span {
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
 }
 
 .attendance-back-button {
@@ -64,7 +64,7 @@
 }
 
 .attendance-back-button:hover {
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
 }
 
 .attendance-page-header h1 {
@@ -123,7 +123,7 @@
     border: 1px solid #e8debe;
     border-radius: 0.6rem;
     background: #fffdf8;
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
 }
 
 .attendance-month-picker input {
@@ -139,7 +139,7 @@
 }
 
 .attendance-month-picker input:focus-visible {
-    outline: 2px solid var(--color-edusure-green);
+    outline: 2px solid var(--color-creasure-green);
     outline-offset: 2px;
 }
 
@@ -148,7 +148,7 @@
     margin-left: 0.15rem;
     padding: 0 0.7rem;
     border: 1px solid #e8debe;
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
     font-size: 0.68rem;
     font-weight: 700;
     white-space: nowrap;
@@ -191,7 +191,7 @@
 }
 
 .attendance-summary-card.is-selected {
-    border-color: var(--color-edusure-green);
+    border-color: var(--color-creasure-green);
     box-shadow: 0 0 0 2px rgb(151 112 22 / 12%);
 }
 
@@ -287,7 +287,7 @@
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
     cursor: pointer;
     font-size: 0.72rem;
     font-weight: 700;
@@ -306,7 +306,7 @@
 
 .attendance-empty-banner>svg {
     flex: 0 0 auto;
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
 }
 
 .attendance-empty-banner div {
@@ -434,7 +434,7 @@
 .attendance-filter-bar button:focus-visible,
 .attendance-alert button:focus-visible,
 .attendance-back-button:focus-visible {
-    outline: 2px solid var(--color-edusure-green);
+    outline: 2px solid var(--color-creasure-green);
     outline-offset: 2px;
 }
 
@@ -584,7 +584,7 @@
 }
 
 .attendance-detail-status {
-    color: var(--color-edusure-green);
+    color: var(--color-creasure-green);
     font-size: 0.68rem;
     font-weight: 700;
 }
@@ -768,7 +768,7 @@
 }
 
 .attendance-panel {
-    border-radius: var(--radius-edusure-card);
+    border-radius: var(--radius-creasure-card);
 }
 
 .attendance-summary-card {
@@ -886,14 +886,14 @@
 
 .attendance-page h1,
 .attendance-page h2 {
-    color: var(--color-edusure-navy);
+    color: var(--color-creasure-navy);
 }
 
 .attendance-page-header h1,
 .att-page-heading h1,
 .att-module-heading h1 {
     text-decoration: underline;
-    text-decoration-color: var(--color-edusure-accent);
+    text-decoration-color: var(--color-creasure-accent);
     text-decoration-thickness: .22em;
     text-underline-offset: -.08em;
     text-decoration-skip-ink: none;
@@ -907,7 +907,7 @@
 .att-filter-panel,
 .att-result-card,
 .att-submission-date {
-    border: 1.5px solid var(--color-edusure-ink);
+    border: 1.5px solid var(--color-creasure-ink);
     border-radius: 11px;
     background: var(--clay-surface);
     box-shadow: 4px 4px 0 rgb(16 25 35 / 12%);
@@ -931,7 +931,7 @@
 
 .attendance-summary-card:hover,
 .att-feature-card:hover {
-    border-color: var(--color-edusure-ink);
+    border-color: var(--color-creasure-ink);
     box-shadow: 6px 6px 0 rgb(16 25 35 / 15%);
 }
 
@@ -942,7 +942,7 @@
 
 .attendance-summary-icon,
 .att-feature-icon {
-    border: 1.5px solid var(--color-edusure-ink);
+    border: 1.5px solid var(--color-creasure-ink);
     border-radius: 8px;
     background: #dff3ff;
     color: #105f8e;
@@ -950,7 +950,7 @@
 
 .attendance-month-picker,
 .attendance-month-control .attendance-current-month {
-    border-color: var(--color-edusure-ink);
+    border-color: var(--color-creasure-ink);
     border-radius: 7px;
     background: #fffdf7;
     color: #105f8e;
@@ -962,7 +962,7 @@
 .att-module input,
 .att-module select,
 .att-module textarea {
-    border-color: var(--color-edusure-ink);
+    border-color: var(--color-creasure-ink);
     border-radius: 7px;
     background-color: #fffdf7;
 }
@@ -979,9 +979,9 @@
 }
 
 .att-primary-button {
-    border: 1.5px solid var(--color-edusure-ink);
+    border: 1.5px solid var(--color-creasure-ink);
     border-radius: 7px;
-    background: var(--color-edusure-navy);
+    background: var(--color-creasure-navy);
     box-shadow: 3px 3px 0 rgb(16 25 35 / 16%);
 }
 
@@ -991,7 +991,7 @@
 
 .att-secondary-button,
 .att-back-button {
-    border-color: var(--color-edusure-ink);
+    border-color: var(--color-creasure-ink);
     border-radius: 7px;
     background: var(--clay-surface);
 }

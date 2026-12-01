@@ -995,7 +995,7 @@ class AdminDatabaseExportView(APIView):
                         zip_buffer.seek(0)
                         response = HttpResponse(zip_buffer.getvalue(), content_type='application/zip')
                         response['Content-Disposition'] = (
-                            f'attachment; filename="edusure_students_{school_id}_{today_str}.zip"'
+                            f'attachment; filename="creasure_students_{school_id}_{today_str}.zip"'
                         )
                         return response
 
@@ -1025,8 +1025,8 @@ class AdminDatabaseExportView(APIView):
                 ]
                 for sp in qs
             ]
-            title = f"EduSure School ({school_id}) - Student Directory"
-            filename = f"edusure_students_{school_id}_{today_str}"
+            title = f"CreaSure School ({school_id}) - Student Directory"
+            filename = f"creasure_students_{school_id}_{today_str}"
 
         elif entity == 'teachers':
             qs = TeacherProfile.objects.select_related('user').filter(
@@ -1051,8 +1051,8 @@ class AdminDatabaseExportView(APIView):
                 ]
                 for tp in qs
             ]
-            title = f"EduSure School ({school_id}) - Faculty Directory"
-            filename = f"edusure_teachers_{school_id}_{today_str}"
+            title = f"CreaSure School ({school_id}) - Faculty Directory"
+            filename = f"creasure_teachers_{school_id}_{today_str}"
 
         elif entity == 'attendance':
             qs = Attendance.objects.select_related(
@@ -1092,8 +1092,8 @@ class AdminDatabaseExportView(APIView):
                         att.marked_by.username if att.marked_by else '',
                     ]
                 )
-            title = f"EduSure School ({school_id}) - Attendance Report"
-            filename = f"edusure_attendance_{school_id}_{today_str}"
+            title = f"CreaSure School ({school_id}) - Attendance Report"
+            filename = f"creasure_attendance_{school_id}_{today_str}"
 
         else:
             return Response(
@@ -1395,8 +1395,8 @@ class MonthlyAttendanceRegisterView(APIView):
                 + [r["present"], r["absent"], r["medical"], f"{r['percentage']}%"]
                 for r in register
             ]
-            title = f"EduSure School ({school_id}) - Class {class_grade}{section} Register ({month:02d}/{year})"
-            filename = f"edusure_attendance_register_{school_id}_class_{class_grade}{section}_{year}_{month:02d}"
+            title = f"CreaSure School ({school_id}) - Class {class_grade}{section} Register ({month:02d}/{year})"
+            filename = f"creasure_attendance_register_{school_id}_class_{class_grade}{section}_{year}_{month:02d}"
 
             if file_format == "csv":
                 return export_to_csv(filename, headers, rows)

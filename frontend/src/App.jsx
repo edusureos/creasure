@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import LoginForm from './Edusure/LoginForm';
-import IllustrationSide from './Edusure/IllustrationSide';
-import PortalPage from './Edusure/PortalPage';
+import LoginForm from './CreaSure/LoginForm';
+import IllustrationSide from './CreaSure/IllustrationSide';
+import PortalPage from './CreaSure/PortalPage';
 import AdminDashboard from './pages/AdminPortal/AdminDashboard';
 
 const adminRoles = new Set(['SCHOOL_ADMIN', 'SUPER_ADMIN']);
@@ -45,7 +45,7 @@ export default function App() {
       try {
         profile = await response.json();
       } catch {
-        throw new Error('EduSure returned an invalid account response.');
+        throw new Error('CreaSure returned an invalid account response.');
       }
 
       if (!response.ok) {
@@ -107,7 +107,7 @@ export default function App() {
   if (currentPage === 'checking-role') {
     return (
       <main className="min-h-screen grid place-items-center bg-slate-50 px-6">
-        <p className="text-sm font-medium text-slate-600" role="status">Verifying your EduSure account…</p>
+        <p className="text-sm font-medium text-slate-600" role="status">Verifying your CreaSure account…</p>
       </main>
     );
   }
@@ -117,7 +117,7 @@ export default function App() {
       <div className="w-full flex flex-col lg:flex-row min-h-screen bg-[var(--clay-canvas)]">
         <IllustrationSide className="w-full lg:w-1/2" />
         <section
-          aria-label="EduSure Login"
+          aria-label="CreaSure Login"
           className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 sm:px-12 py-10 bg-[var(--clay-canvas)] overflow-y-auto"
         >
           <div className="w-full max-w-md">

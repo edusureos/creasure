@@ -5,7 +5,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
-def generate_fee_receipt_pdf(txn, school_name="EduSure School"):
+def generate_fee_receipt_pdf(txn, school_name="CreaSure School"):
     """Generates an official A4 PDF fee receipt in memory (BytesIO, zero disk lock)."""
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
@@ -102,7 +102,7 @@ def generate_fee_receipt_pdf(txn, school_name="EduSure School"):
 
     elements.append(
         Paragraph(
-            "<i>This is a computer-generated receipt issued by EduSure School ERP.</i>",
+            "<i>This is a computer-generated receipt issued by CreaSure School ERP.</i>",
             styles["Normal"],
         )
     )

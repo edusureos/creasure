@@ -24,7 +24,7 @@ LATE_PENALTY_PERIODS = [
 class SchoolPaymentConfig(models.Model):
     """Per-school payment settings: Direct UPI (0% fee) & optional Gateway settings."""
     school_id = models.IntegerField(unique=True, db_index=True)
-    school_name = models.CharField(max_length=150, default="EduSure School")
+    school_name = models.CharField(max_length=150, default="CreaSure School")
 
     # 0% Commission Direct UPI Settings
     enable_direct_upi = models.BooleanField(default=True)

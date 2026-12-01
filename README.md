@@ -1,17 +1,18 @@
-# EduSure
+# Creasure Technologies
 
-EduSure is a responsive student-portal frontend for viewing academic information in one place. The interface includes a sign-in screen and a portal dashboard with profile details, attendance, performance, homework, fee Submission, events, quick links, and academic navigation.
+Creasure Technologies is the broader company identity; CreaSure is its existing education portal product. The public website follows the direction **Creating Ideas. Building the Future.**
 
-> **Current project status:** EduSure's sign-in is a client-side demonstration flow. Student records and academic data are not connected to a database or an EduSure backend yet. Empty sections display explanatory messages rather than invented student data or statistics. Do not use real credentials with this prototype.
+> **Portal access:** The existing portal remains available at `/login.html`. Its current sign-in, role verification, student portal, and administrator portal are kept separate from the public website. Data availability depends on the existing backend and each institution's published information.
 
 ## Features
 
-- Responsive EduSure sign-in screen with field validation, password visibility, and a forgot-password dialog.
-- Student portal dashboard with academic overview, search, date, and notices.
-- Dashboard navigation for attendance, timetable, fee Management, progress reports, academic calendar, and notices.
-- Profile drawer with Student Name, Class, Date of Birth, Father's Name, and Mobile Number fields. Missing information displays **Not available yet**.
-- Empty states for academic information that has not been connected or published.
-- Keyboard-accessible dialogs and navigation, with reduced-motion support.
+- Responsive company pages for Home, About, Services, Products, Projects, Team, Innovation Lab, Careers, News, Contact, and Idea Studio.
+- Interactive Genesis, Universe, magnetic background, and a client-side project brief generator.
+- Public navigation links to the existing portal login at `/login.html`.
+- Existing student and institution portal features remain in the login application.
+- The site avoids unprovided contact details, announcements, project outcomes, team biographies, and legal claims.
+- Idea Studio briefs are generated locally and are not submitted or stored.
+- Keyboard-accessible navigation, reduced-motion support, and responsive layouts.
 
 ## Technology
 
@@ -25,21 +26,22 @@ EduSure is a responsive student-portal frontend for viewing academic information
 
 ```text
 frontend/
-  public/                 # EduSure logo, favicon, and static assets
+  public/                 # CreaSure logo, favicon, and static assets
   src/
-    Edusure/              # Login, portal, profile, and reusable UI components
-    App.jsx               # Login-to-portal application flow
-    index.css             # EduSure styles and design tokens
-    main.jsx              # React application entry point
+    company/              # Public company website
+    CreaSure/             # Existing login, portal, and reusable UI components
+    App.jsx               # Existing login-to-portal application flow
+    main.jsx              # Selects public website or existing portal
+  login.html              # Existing portal entry
   index.html
   package.json
   vite.config.js
 
-backend/                  # Separate  FastAPI service; not an EduSure API
+backend/                  # Existing backend; not changed for the public website
 venv/                     # Optional Python environment for the service
 ```
 
-## Run the EduSure frontend
+## Run the CreaSure frontend
 
 Requirements: Node.js and npm.
 
@@ -74,21 +76,14 @@ Run these commands from `frontend/`:
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run Oxlint |
 
-## EduSure data and authentication
+## CreaSure data and authentication
 
-The current portal does not fetch student profiles or academic records from a database. The login form validates input locally and simulates a successful sign-in; it does not authenticate against a server. Profile fields are prepared to accept future data, but currently show **Not available yet** when values are absent.
+The public website is informational and does not create accounts or replace portal authentication. The existing portal at `/login.html` continues to use its current sign-in and role-verification flow.
 
-Do not treat the dashboard's empty states as live records, and do not enter sensitive credentials. Connecting real authentication and student data requires a dedicated EduSure backend and database integration.
+Some portal areas show explanatory empty states when an institution has not published or connected information. The public product preview is illustrative and does not display live student data.
 
 ## Existing backend in this repository
 
-The `backend/` directory contains a separate **edusure** FastAPI application for waste-collection routes and analytics. It is not the backend for EduSure's student portal. The Vite configuration proxies `/api` requests to `http://127.0.0.1:8000`, but the EduSure portal currently does not use this API for student data.
+The existing backend is kept unchanged. During local development, Vite proxies `/api` and `/media` requests to `http://127.0.0.1:8000`; start the backend using the project's existing backend setup when testing portal API functionality.
 
-To run the separate service, from the project root:
-
-```powershell
-.\venv\Scripts\activate
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-```
-
-Its API documentation is available at `http://127.0.0.1:8000/docs`. Starting this service is not required to run EduSure.
+See [frontend/README.md](frontend/README.md) for the current sitemap, design system, backend integration requirements, progress report, and validation status.

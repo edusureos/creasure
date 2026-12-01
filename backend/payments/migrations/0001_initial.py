@@ -39,7 +39,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('school_id', models.IntegerField(db_index=True, unique=True)),
-                ('school_name', models.CharField(default='EduSure School', max_length=150)),
+                ('school_name', models.CharField(default='CreaSure School', max_length=150)),
                 ('enable_direct_upi', models.BooleanField(default=True)),
                 ('upi_id', models.CharField(blank=True, help_text="School's official UPI ID (e.g. schoolname@sbi or 9876543210@ybl)", max_length=100)),
                 ('upi_payee_name', models.CharField(blank=True, max_length=100)),

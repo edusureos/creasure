@@ -1,5 +1,5 @@
 """
-Django settings for edusure project.
+Django settings for creasure project.
 """
 
 from datetime import timedelta
@@ -66,7 +66,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'edusure.urls'
+ROOT_URLCONF = 'creasure.urls'
 
 TEMPLATES = [
     {
@@ -83,7 +83,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'edusure.wsgi.application'
+WSGI_APPLICATION = 'creasure.wsgi.application'
 
 # -----------------------------------------------------------------------------
 # Database Setup (SQLite Local Dev / PostgreSQL Production via DATABASE_URL)
@@ -188,8 +188,8 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'EduSure ERP API',
-    'DESCRIPTION': 'Enterprise API documentation for EduSure School ERP',
+    'TITLE': 'CreaSure ERP API',
+    'DESCRIPTION': 'Enterprise API documentation for CreaSure School ERP',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'SERVE_PERMISSIONS': ['rest_framework.permissions.IsAdminUser'],

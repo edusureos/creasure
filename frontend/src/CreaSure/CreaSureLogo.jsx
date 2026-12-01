@@ -1,11 +1,11 @@
 import React from 'react';
 
 /**
- * EduSureLogo Component
- * Brand mark featuring the official EduSure magnifying glass & growth chart emblem,
- * Navy "Edu" + Green "Sure" typography, and tagline: "Teachers Teach. EduSure Ensures."
+ * CreaSureLogo Component
+ * Brand mark featuring the official CreaSure magnifying glass & growth chart emblem,
+ * Navy "Edu" + Green "Sure" typography, and tagline: "Teachers Teach. CreaSure Ensures."
  */
-export default function EduSureLogo({
+export default function CreaSureLogo({
   size = 'md',
   showTagline = true,
   theme = 'light', // 'light' for light backgrounds, 'dark' for dark backgrounds
@@ -36,8 +36,8 @@ export default function EduSureLogo({
       {/* Official Emblem */}
       <div className={`christmas-logo-mark relative flex-shrink-0 ${iconSizes[size] || iconSizes.md} rounded-xl shadow-xs border border-slate-200/80 bg-white p-0.5`}>
         <img
-          src="/edusure-logo.jpg"
-          alt="EduSure"
+          src="/creasure-logo.jpg"
+          alt="CreaSure"
           className="w-full h-full object-contain"
         />
       </div>
@@ -61,7 +61,7 @@ export default function EduSureLogo({
               taglineSizes[size] || taglineSizes.md
             } ${isDark ? 'text-slate-300' : 'text-slate-500'}`}
           >
-            Teachers Teach. EduSure Ensures.
+            Teachers Teach. CreaSure Ensures.
           </p>
         )}
       </div>

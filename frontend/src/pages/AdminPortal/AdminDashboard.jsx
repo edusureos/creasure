@@ -11,7 +11,7 @@ import { adminEndpoints, adminRequest } from './adminApi';
 import ExportMenu from './ExportMenu';
 import FeeManagementPage from './FeeManagementPage';
 import AttendanceManagementPage from './AttendanceManagementPage';
-import ContactUs from '../../Edusure/ContactUs';
+import ContactUs from '../../CreaSure/ContactUs';
 const emptyRecords = Object.freeze([]);
 
 const navigation = [
@@ -432,7 +432,7 @@ function AuthGate({ state, onRetry }) {
   const isSignedOut = state.status === 'signed-out';
   const isDenied = state.status === 'denied';
   const isChecking = state.status === 'checking';
-  return <main className="adm-auth-page"><section className="adm-auth-card"><Brand /><span className="adm-auth-icon">{isChecking ? <span className="adm-spinner" /> : <LockKeyhole size={22} />}</span><h1>{isChecking ? 'Checking your account' : isSignedOut ? 'Administrator sign-in required' : isDenied ? 'Admin access required' : 'Unable to verify your account'}</h1><p>{isChecking ? 'Verifying your existing EduSure session.' : isSignedOut ? 'Sign in through the existing EduSure portal with an administrator account to continue.' : isDenied ? 'This account does not have school administrator access.' : getErrorMessage(state.error)}</p><div className="adm-auth-actions">{!isChecking && <a className="adm-button adm-button-primary" href="/">Go to EduSure sign in</a>}{state.status === 'error' && <Button variant="outline" onClick={onRetry}>Try again</Button>}</div><small>Protected by your existing EduSure account and role.</small></section></main>;
+  return <main className="adm-auth-page"><section className="adm-auth-card"><Brand /><span className="adm-auth-icon">{isChecking ? <span className="adm-spinner" /> : <LockKeyhole size={22} />}</span><h1>{isChecking ? 'Checking your account' : isSignedOut ? 'Administrator sign-in required' : isDenied ? 'Admin access required' : 'Unable to verify your account'}</h1><p>{isChecking ? 'Verifying your existing CreaSure session.' : isSignedOut ? 'Sign in through the existing CreaSure portal with an administrator account to continue.' : isDenied ? 'This account does not have school administrator access.' : getErrorMessage(state.error)}</p><div className="adm-auth-actions">{!isChecking && <a className="adm-button adm-button-primary" href="/login.html">Go to CreaSure sign in</a>}{state.status === 'error' && <Button variant="outline" onClick={onRetry}>Try again</Button>}</div><small>Protected by your existing CreaSure account and role.</small></section></main>;
 }
 
 function DashboardPage({ stats, statsLoading, statsError, notices, noticesLoading, noticesError, onNavigate, onRefresh, profile, previewMode }) {
@@ -805,8 +805,8 @@ function NotConnectedPage({ active }) {
 function SettingsPage({ profile, previewMode }) {
   return (
     <>
-      <PageHeading title="Settings" description={previewMode ? 'No account is connected to this frontend-only preview.' : 'Account and access details from the authenticated EduSure session.'} />
-      <section className="adm-card adm-settings-card"><div className="adm-card-heading"><div><span className="adm-section-kicker">ACCOUNT</span><h2>Administrator profile</h2><p>{previewMode ? 'Preview mode does not authenticate or load account details.' : 'Identity is provided by EduSure authentication.'}</p></div><span className="adm-settings-mark"><ShieldCheck size={18} /></span></div><div className="adm-account-list"><div><span>Account ID</span><strong>{previewMode ? 'Not connected' : profile.username || 'Not available'}</strong></div><div><span>Role</span><strong>{previewMode ? 'Preview only' : profile.role}</strong></div><div><span>School ID</span><strong>{previewMode ? 'Not connected' : profile.school_id ?? 'Not available'}</strong></div><div><span>Authentication</span><strong className="adm-auth-status">{previewMode ? 'No sign-in in preview' : <><i /> Verified session</>}</strong></div></div><div className="adm-unavailable-label"><CircleAlert size={14} />{previewMode ? 'This preview is read-only and uses no school data.' : 'School preferences are not connected to an API.'}</div></section>
+      <PageHeading title="Settings" description={previewMode ? 'No account is connected to this frontend-only preview.' : 'Account and access details from the authenticated CreaSure session.'} />
+      <section className="adm-card adm-settings-card"><div className="adm-card-heading"><div><span className="adm-section-kicker">ACCOUNT</span><h2>Administrator profile</h2><p>{previewMode ? 'Preview mode does not authenticate or load account details.' : 'Identity is provided by CreaSure authentication.'}</p></div><span className="adm-settings-mark"><ShieldCheck size={18} /></span></div><div className="adm-account-list"><div><span>Account ID</span><strong>{previewMode ? 'Not connected' : profile.username || 'Not available'}</strong></div><div><span>Role</span><strong>{previewMode ? 'Preview only' : profile.role}</strong></div><div><span>School ID</span><strong>{previewMode ? 'Not connected' : profile.school_id ?? 'Not available'}</strong></div><div><span>Authentication</span><strong className="adm-auth-status">{previewMode ? 'No sign-in in preview' : <><i /> Verified session</>}</strong></div></div><div className="adm-unavailable-label"><CircleAlert size={14} />{previewMode ? 'This preview is read-only and uses no school data.' : 'School preferences are not connected to an API.'}</div></section>
     </>
   );
 }
