@@ -588,13 +588,58 @@ function AboutPage() {
   );
 }
 
+function ServicesShowcase() {
+  return (
+    <section className="ct-services-showcase ct-container" aria-labelledby="ct-services-showcase-title">
+      <Reveal className="ct-services-showcase-copy">
+        <Eyebrow>CREASURE TECHNOLOGIES / SERVICES</Eyebrow>
+        <h1 id="ct-services-showcase-title">
+          <span className="ct-services-showcase-title-banner">Technology that</span>
+          <span className="ct-services-showcase-title-accent">moves ideas forward.</span>
+        </h1>
+        <p>Explore thoughtful software, web, and workflow solutions shaped around real needs.</p>
+        <div className="ct-services-showcase-actions">
+          <ButtonLink href="#service-areas">Explore services <ArrowDownRight size={16} /></ButtonLink>
+          <ButtonLink href="/idea-studio" secondary>Describe your project <ArrowUpRight size={15} /></ButtonLink>
+        </div>
+      </Reveal>
+      <div className="ct-services-showcase-art" aria-hidden="true">
+        <div className="ct-services-showcase-orbit ct-services-showcase-orbit-outer" />
+        <div className="ct-services-showcase-orbit ct-services-showcase-orbit-inner" />
+        <div className="ct-service-visual-window">
+          <div className="ct-service-visual-toolbar">
+            <span /><span /><span />
+            <small>IDEA / IN PROGRESS</small>
+          </div>
+          <div className="ct-service-visual-body">
+            <span className="ct-service-visual-kicker">A BETTER WAY FORWARD</span>
+            <div className="ct-service-visual-core"><Layers3 size={34} /></div>
+            <strong>DESIGN.<br />BUILD.<br /><em>GROW.</em></strong>
+            <div className="ct-service-visual-progress"><i /><i /><i /></div>
+          </div>
+        </div>
+        <div className="ct-service-float-card ct-service-float-card-product">
+          <Code2 size={17} /><span>Digital products</span>
+        </div>
+        <div className="ct-service-float-card ct-service-float-card-workflow">
+          <Workflow size={17} /><span>Smarter workflows</span>
+        </div>
+        <span className="ct-service-showcase-stamp"><Sparkles size={15} /> IDEA<br />INTO IMPACT</span>
+      </div>
+    </section>
+  );
+}
+
 function ServicesPage() {
   return (
     <>
-      <PageIntro eyebrow="Services & solutions" title={<>Thoughtful technology,<br /><span>built around the need.</span></>} copy="Explore the service areas Creasure Technologies is organizing around. AI work is exploratory and is not presented as a released product." >
-        <ButtonLink href="/idea-studio">Describe your project <ArrowRight size={16} /></ButtonLink>
-      </PageIntro>
-      <section className="ct-section ct-services-section ct-container">
+      <ServicesShowcase />
+      <section id="service-areas" className="ct-section ct-services-section ct-container">
+        <SectionHeading
+          eyebrow="WHAT WE CAN HELP WITH"
+          title={<>The right capability<br /><span>for what comes next.</span></>}
+          copy="Start with the need. We will shape the technology around it."
+        />
         <div className="ct-service-grid">
           {serviceAreas.map(({ title, description, icon: Icon, tag }, index) => (
             <Reveal className={`ct-service-card${index === 0 ? ' is-featured' : ''}`} key={title} delay={(index % 3) * 0.05}>
