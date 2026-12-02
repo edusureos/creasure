@@ -239,24 +239,64 @@ function SectionHeading({ eyebrow, title, copy, className = '' }) {
   );
 }
 
-function PageIntro({ eyebrow, title, copy, children }) {
+function PageIntro({ eyebrow, title, copy, children, visual, className = '' }) {
   return (
-    <section className="ct-page-intro ct-container">
+    <section className={`ct-page-intro ct-container ${className}`}>
       <Reveal>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1>{title}</h1>
         <p>{copy}</p>
         {children && <div className="ct-page-intro-actions">{children}</div>}
       </Reveal>
+      {visual}
     </section>
   );
 }
 
 function ButtonLink({ href, children, secondary = false, ...props }) {
+  const reduceMotion = useReducedMotion();
+  const x = useSpring(0, { stiffness: 220, damping: 22 });
+  const y = useSpring(0, { stiffness: 220, damping: 22 });
+
+  const handlePointerMove = (event) => {
+    if (secondary || reduceMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    x.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 7);
+    y.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 7);
+  };
+
+  const resetPointer = () => {
+    x.set(0);
+    y.set(0);
+  };
+
   return (
-    <a className={`ct-button${secondary ? ' ct-button-secondary' : ''}`} href={href} {...props}>
+    <motion.a
+      className={`ct-button${secondary ? ' ct-button-secondary' : ''}`}
+      href={href}
+      style={secondary ? undefined : { x, y }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      {...props}
+    >
       {children}
-    </a>
+    </motion.a>
+  );
+}
+
+function TextRevealLine({ children, accent = false, delay = 0 }) {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <span className={`ct-home-title-line${accent ? ' is-accent' : ''}`}>
+      <motion.span
+        initial={reduceMotion ? false : { y: '110%' }}
+        animate={{ y: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.72, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 }
 
@@ -271,7 +311,14 @@ function GenesisVisual({ compact = false }) {
       <div className="ct-genesis-orbit ct-genesis-orbit-outer" aria-hidden="true" />
       <div className="ct-genesis-orbit ct-genesis-orbit-inner" aria-hidden="true" />
       <div className="ct-genesis-core">
-        <span className="ct-genesis-core-icon"><ActiveIcon size={compact ? 21 : 26} /></span>
+        <div className="ct-genesis-book-buddy" aria-hidden="true">
+          <span className="ct-genesis-book-page book-page-left"><ActiveIcon size={compact ? 16 : 19} /></span>
+          <span className="ct-genesis-book-page book-page-right">
+            <i className="book-eye eye-one" /><i className="book-eye eye-two" />
+            <i className="book-cheek cheek-one" /><i className="book-cheek cheek-two" />
+            <i className="book-smile" />
+          </span>
+        </div>
         <strong>{active.title}</strong>
         <small>IDEA TO IMPACT</small>
       </div>
@@ -452,6 +499,84 @@ function TeamScrollSection({ children }) {
   );
 }
 
+function HeroGrowthIllustration() {
+  const reduceMotion = useReducedMotion();
+  const rotateX = useSpring(0, { stiffness: 120, damping: 22 });
+  const rotateY = useSpring(0, { stiffness: 120, damping: 22 });
+  const offsetX = useSpring(0, { stiffness: 120, damping: 22 });
+  const offsetY = useSpring(0, { stiffness: 120, damping: 22 });
+
+  const handlePointerMove = (event) => {
+    if (reduceMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
+    rotateY.set(horizontal * 8);
+    rotateX.set(vertical * -6);
+    offsetX.set(horizontal * 5);
+    offsetY.set(vertical * 5);
+  };
+
+  const resetPointer = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+    offsetX.set(0);
+    offsetY.set(0);
+  };
+
+  return (
+    <motion.div
+      className="ct-hero-growth-model"
+      aria-hidden="true"
+      style={reduceMotion ? undefined : { rotateX, rotateY, x: offsetX, y: offsetY }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+    >
+      <span className="ct-hero-model-particle particle-one" />
+      <span className="ct-hero-model-particle particle-two" />
+      <span className="ct-hero-model-particle particle-three" />
+      <svg viewBox="0 0 360 250" focusable="false">
+        <defs>
+          <filter id="ct-growth-shadow" x="-20%" y="-20%" width="150%" height="155%">
+            <feDropShadow dx="0" dy="5" stdDeviation="3" floodColor="#0a192f" floodOpacity=".18" />
+          </filter>
+          <linearGradient id="ct-growth-blue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#38bdf8" />
+            <stop offset="1" stopColor="#0284c7" />
+          </linearGradient>
+          <linearGradient id="ct-growth-navy" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#0284c7" />
+            <stop offset="1" stopColor="#0a192f" />
+          </linearGradient>
+        </defs>
+        <g filter="url(#ct-growth-shadow)" stroke="#0a192f" strokeWidth="3" strokeLinejoin="round">
+          <g transform="translate(7 8)" opacity=".55">
+            <path d="M22 43h38c-4-13 3-22 14-22s18 9 14 22h39v38c13-4 22 3 22 14s-9 18-22 14v39H89c4-13-3-22-14-22s-18 9-14 22H22v-39c-13 4-22-3-22-14s9-18 22-14z" fill="#0a192f" transform="translate(9 17)" />
+            <path d="M111 43h39v38c13-4 22 3 22 14s-9 18-22 14v39h-39c4-13-3-22-14-22s-18 9-14 22H45v-39c13 4 22-3 22-14s-9-18-22-14V43h38c-4-13 3-22 14-22s18 9 14 22z" fill="#0a192f" transform="translate(9 17)" />
+          </g>
+          <path d="M22 43h38c-4-13 3-22 14-22s18 9 14 22h39v38c13-4 22 3 22 14s-9 18-22 14v39H89c4-13-3-22-14-22s-18 9-14 22H22v-39c-13 4-22-3-22-14s9-18 22-14z" fill="url(#ct-growth-blue)" transform="translate(9 17)" />
+          <path d="M111 43h39v38c13-4 22 3 22 14s-9 18-22 14v39h-39c4-13-3-22-14-22s-18 9-14 22H45v-39c13 4 22-3 22-14s-9-18-22-14V43h38c-4-13 3-22 14-22s18 9 14 22z" fill="url(#ct-growth-navy)" transform="translate(9 17)" />
+          <path d="M42 67h24m-10 88h28m55-88h13" fill="none" stroke="#fffdf6" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+        </g>
+        <g stroke="#0a192f" strokeWidth="3" strokeLinejoin="round" filter="url(#ct-growth-shadow)">
+          <path d="m179 192 7 6h25l-7-6z" fill="#0a192f" />
+          <path d="m213 192 7 6h25l-7-6z" fill="#0a192f" />
+          <path d="m247 192 7 6h25l-7-6z" fill="#0a192f" />
+          <path d="m281 192 7 6h25l-7-6z" fill="#0a192f" />
+          <path d="M179 192v-30h25v30z" fill="url(#ct-growth-blue)" />
+          <path d="M213 192v-49h25v49z" fill="url(#ct-growth-navy)" />
+          <path d="M247 192v-69h25v69z" fill="url(#ct-growth-blue)" />
+          <path d="M281 192V94h25v98z" fill="url(#ct-growth-navy)" />
+          <path d="M160 184c38-3 71-15 97-38 20-18 36-39 49-69" fill="none" stroke="#0a192f" strokeWidth="11" strokeLinecap="round" />
+          <path d="m287 78 22-25 16 28z" fill="#0284c7" strokeLinecap="round" />
+        </g>
+        <path d="M164 206h155" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+        <path d="M337 108l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM174 25l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#38bdf8" />
+      </svg>
+    </motion.div>
+  );
+}
+
 function HomePage() {
   return (
     <>
@@ -460,7 +585,10 @@ function HomePage() {
         <div className="ct-hero-inner ct-container">
           <div className="ct-hero-copy">
             <Reveal><Eyebrow><span className="ct-eyebrow-dot" /> CREASURE TECHNOLOGIES / IDEA TO IMPACT</Eyebrow></Reveal>
-            <Reveal delay={0.06}><h1>Creating ideas.<br /><span>Building the future.</span></h1></Reveal>
+            <h1 className="ct-home-title">
+              <TextRevealLine>Building an intelligent</TextRevealLine>
+              <TextRevealLine accent delay={0.1}>education ecosystem</TextRevealLine>
+            </h1>
             <Reveal delay={0.12}><p>We shape thoughtful digital experiences and technology for real needs — with the CreaSure education portal as our current product.</p></Reveal>
             <Reveal className="ct-hero-actions" delay={0.18}>
               <ButtonLink href="/idea-studio">Bring an idea <ArrowRight size={16} /></ButtonLink>
@@ -470,7 +598,7 @@ function HomePage() {
               <span><i /> Creativity</span><ArrowRight size={13} /><span>Innovation</span><ArrowRight size={13} /><span>Transformation</span>
             </Reveal>
           </div>
-          <Reveal className="ct-hero-visual" delay={0.12}><GenesisVisual /></Reveal>
+          <Reveal className="ct-hero-visual" delay={0.12}><HeroGrowthIllustration /></Reveal>
         </div>
         <div className="ct-hero-bottom ct-container"><span>IDEA / DESIGN / DEVELOPMENT / IMPACT</span><span>SCROLL TO EXPLORE <ArrowDownRight size={14} /></span></div>
       </section>
@@ -532,15 +660,9 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="ct-section ct-team-preview-section ct-container">
-        <div className="ct-section-header-row"><SectionHeading eyebrow="06 / PEOPLE BEHIND THE IDEAS" title={<>A team for the <span>work ahead.</span></>} copy="Meet the people and roles shared by Creasure Technologies." /><a className="ct-text-link" href="/team">Meet the team <ArrowUpRight size={15} /></a></div>
-        <TeamCards preview />
-        <p className="ct-honesty-note">Official portraits and extended biographies have not been provided yet.</p>
-      </section>
-
       <section className="ct-section ct-updates-section">
         <div className="ct-updates-inner ct-container">
-          <div><Eyebrow>07 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
+          <div><Eyebrow>06 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
           <div className="ct-empty-update"><span className="ct-empty-icon"><CalendarDays size={19} /></span><strong>No public announcements yet</strong><span>We will share confirmed milestones and product news here.</span><a href="/news">Visit News & Updates <ArrowRight size={15} /></a></div>
         </div>
       </section>
@@ -552,7 +674,22 @@ function HomePage() {
 function AboutPage() {
   return (
     <>
-      <PageIntro eyebrow="About Creasure Technologies" title={<>Creating ideas.<br /><span>Building the future.</span></>} copy="Creasure Technologies is growing from an education technology foundation into a broader home for useful software and connected digital experiences." />
+      <PageIntro
+        eyebrow="About Creasure Technologies"
+        title={<>Creating ideas.<br /><span>Building the future.</span></>}
+        copy="Creasure Technologies is growing from an education technology foundation into a broader home for useful software and connected digital experiences."
+        className="ct-about-page-intro"
+        visual={
+          <div className="ct-about-hero-art" aria-hidden="true">
+            <span className="ct-about-hero-orbit ct-about-hero-orbit-outer" />
+            <span className="ct-about-hero-orbit ct-about-hero-orbit-inner" />
+            <div className="ct-about-hero-core"><Blocks size={42} /></div>
+            <span className="ct-about-hero-node node-idea"><Lightbulb size={18} /></span>
+            <span className="ct-about-hero-node node-build"><Code2 size={18} /></span>
+            <span className="ct-about-hero-node node-connect"><Network size={18} /></span>
+          </div>
+        }
+      />
       <section className="ct-section ct-about-purpose ct-container">
         <Reveal className="ct-about-purpose-lead"><Eyebrow>OUR PURPOSE</Eyebrow><h2>Make technology feel <span>more human.</span></h2></Reveal>
         <div className="ct-purpose-grid">
@@ -588,44 +725,101 @@ function AboutPage() {
   );
 }
 
-function ServicesShowcase() {
+function StudentCharacter() {
   return (
-    <section className="ct-services-showcase ct-container" aria-labelledby="ct-services-showcase-title">
-      <Reveal className="ct-services-showcase-copy">
-        <Eyebrow>CREASURE TECHNOLOGIES / SERVICES</Eyebrow>
-        <h1 id="ct-services-showcase-title">
-          <span className="ct-services-showcase-title-banner">Technology that</span>
-          <span className="ct-services-showcase-title-accent">moves ideas forward.</span>
-        </h1>
-        <p>Explore thoughtful software, web, and workflow solutions shaped around real needs.</p>
-        <div className="ct-services-showcase-actions">
-          <ButtonLink href="#service-areas">Explore services <ArrowDownRight size={16} /></ButtonLink>
-          <ButtonLink href="/idea-studio" secondary>Describe your project <ArrowUpRight size={15} /></ButtonLink>
-        </div>
-      </Reveal>
-      <div className="ct-services-showcase-art" aria-hidden="true">
+    <svg className="ct-student-character" viewBox="0 0 280 340" aria-hidden="true">
+      <ellipse cx="141" cy="320" rx="72" ry="11" fill="var(--ct-border)" />
+      <path d="M88 166c-13 8-20 23-19 42l5 54h33l5-54-4-38z" fill="var(--ct-panel-raised)" stroke="var(--ct-border-strong)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M108 246l-8 57 29 1 17-52m-7-8 12 59 30-4-9-56" fill="var(--ct-blue-dark)" stroke="var(--ct-border-strong)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M96 296c-2 12-1 18 2 22h35l2-12-10-4-1-8zm55 3 2 14 35 1c3-5 2-12-3-18l-17 1-3-6z" fill="var(--ct-panel)" stroke="var(--ct-border-strong)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M106 151c12-10 57-12 72 2l18 89c-27 17-79 18-108 0l6-63c1-13 4-22 12-28z" fill="var(--ct-blue)" stroke="var(--ct-border-strong)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M106 165c-10 8-18 25-26 39l-15-6 14-35c7-15 17-22 28-20m68 20c13 4 25 15 34 31l-15 11-27-24" fill="var(--ct-blue)" stroke="var(--ct-border-strong)" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M78 198c-5 4-9 10-8 15 1 5 7 6 12 1l8-10m99-3c7-2 12 0 15 5 3 5 0 10-6 12l-12-5" fill="var(--ct-panel)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M39 184l58-8 5 27-58 10z" fill="var(--ct-violet)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M45 215l59-8 4 25-59 8z" fill="var(--ct-panel-raised)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M52 245l57-9 4 24-57 9z" fill="var(--ct-blue)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M66 188l24-3m-17 34 26-4m-19 34 24-4" stroke="var(--ct-border-strong)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M120 144v16l21 17 20-18-1-19z" fill="var(--ct-panel)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="142" cy="89" r="39" fill="var(--ct-panel)" stroke="var(--ct-border-strong)" strokeWidth="5" />
+      <path d="M104 87c-2-26 14-47 39-48 24-1 41 16 41 43-12-9-21-12-34-10-15 10-28 15-46 15z" fill="var(--ct-blue-dark)" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M126 96h1m28 0h1" stroke="var(--ct-border-strong)" strokeWidth="6" strokeLinecap="round" />
+      <path d="M133 110c6 5 12 5 18 0" fill="none" stroke="var(--ct-blue)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M104 83c-5 18-2 36 7 47m74-48c4 18 1 34-8 46" fill="none" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinecap="round" />
+      <path d="M93 151c6-11 13-16 21-18m57 2c8 2 15 8 20 17" fill="none" stroke="var(--ct-border-strong)" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ServicesShowcaseVisual() {
+  return (
+    <Reveal className="ct-services-showcase-art" delay={0.12} aria-hidden="true">
+      <div className="ct-services-showcase-scene">
         <div className="ct-services-showcase-orbit ct-services-showcase-orbit-outer" />
         <div className="ct-services-showcase-orbit ct-services-showcase-orbit-inner" />
-        <div className="ct-service-visual-window">
-          <div className="ct-service-visual-toolbar">
-            <span /><span /><span />
-            <small>IDEA / IN PROGRESS</small>
-          </div>
-          <div className="ct-service-visual-body">
-            <span className="ct-service-visual-kicker">A BETTER WAY FORWARD</span>
-            <div className="ct-service-visual-core"><Layers3 size={34} /></div>
-            <strong>DESIGN.<br />BUILD.<br /><em>GROW.</em></strong>
-            <div className="ct-service-visual-progress"><i /><i /><i /></div>
-          </div>
+        <div className="ct-student-hero-character"><StudentCharacter /></div>
+        <div className="ct-service-float-card ct-service-float-card-learning">
+          <BookOpen size={17} /><span>Curiosity begins</span>
         </div>
-        <div className="ct-service-float-card ct-service-float-card-product">
-          <Code2 size={17} /><span>Digital products</span>
-        </div>
-        <div className="ct-service-float-card ct-service-float-card-workflow">
-          <Workflow size={17} /><span>Smarter workflows</span>
+        <div className="ct-service-float-card ct-service-float-card-ideas">
+          <Sparkles size={17} /><span>Ideas take shape</span>
         </div>
         <span className="ct-service-showcase-stamp"><Sparkles size={15} /> IDEA<br />INTO IMPACT</span>
       </div>
+    </Reveal>
+  );
+}
+
+function ServiceCard({ children, className, delay }) {
+  const reduceMotion = useReducedMotion();
+  const rotateX = useSpring(0, { stiffness: 180, damping: 22 });
+  const rotateY = useSpring(0, { stiffness: 180, damping: 22 });
+
+  const handlePointerMove = (event) => {
+    if (reduceMotion || event.pointerType !== 'mouse') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    rotateX.set(((event.clientY - bounds.top) / bounds.height - 0.5) * -5);
+    rotateY.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 5);
+  };
+
+  const resetPointer = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  return (
+    <Reveal
+      className={className}
+      delay={delay}
+      pop
+      style={reduceMotion ? undefined : { rotateX, rotateY, transformPerspective: 900 }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+    >
+      {children}
+    </Reveal>
+  );
+}
+
+function ServicesShowcase() {
+  return (
+    <section className="ct-services-showcase ct-container" aria-labelledby="ct-services-showcase-title">
+      <div className="ct-services-showcase-copy">
+        <Reveal className="ct-services-showcase-eyebrow">
+          <Eyebrow>CREASURE TECHNOLOGIES / SERVICES</Eyebrow>
+        </Reveal>
+        <h1 id="ct-services-showcase-title">
+          <Reveal as="span" className="ct-services-showcase-title-banner" delay={0.08}>Technology that</Reveal>
+          <Reveal as="span" className="ct-services-showcase-title-accent" delay={0.18}>moves ideas forward.</Reveal>
+        </h1>
+        <Reveal as="p" className="ct-services-showcase-description" delay={0.25}>
+          Explore thoughtful software, web, and workflow solutions shaped around real needs.
+        </Reveal>
+        <Reveal className="ct-services-showcase-actions" delay={0.32}>
+          <ButtonLink href="#service-areas">Explore services <ArrowDownRight size={16} /></ButtonLink>
+          <ButtonLink href="/idea-studio" secondary>Describe your project <ArrowUpRight size={15} /></ButtonLink>
+        </Reveal>
+      </div>
+      <ServicesShowcaseVisual />
     </section>
   );
 }
@@ -635,16 +829,18 @@ function ServicesPage() {
     <>
       <ServicesShowcase />
       <section id="service-areas" className="ct-section ct-services-section ct-container">
-        <SectionHeading
-          eyebrow="WHAT WE CAN HELP WITH"
-          title={<>The right capability<br /><span>for what comes next.</span></>}
-          copy="Start with the need. We will shape the technology around it."
-        />
+        <Reveal delay={0.04}>
+          <SectionHeading
+            eyebrow="WHAT WE CAN HELP WITH"
+            title={<>The right capability<br /><span>for what comes next.</span></>}
+            copy="Start with the need. We will shape the technology around it."
+          />
+        </Reveal>
         <div className="ct-service-grid">
           {serviceAreas.map(({ title, description, icon: Icon, tag }, index) => (
-            <Reveal className={`ct-service-card${index === 0 ? ' is-featured' : ''}`} key={title} delay={(index % 3) * 0.05}>
+            <ServiceCard className={`ct-service-card${index === 0 ? ' is-featured' : ''}`} key={title} delay={index * 0.08}>
               <span className="ct-service-icon"><Icon size={21} /></span><span className="ct-service-tag">{tag}</span><h2>{title}</h2><p>{description}</p><a href="/idea-studio">Discuss this area <ArrowUpRight size={14} /></a>
-            </Reveal>
+            </ServiceCard>
           ))}
         </div>
         <p className="ct-honesty-note">Service scope, delivery approach, and availability are confirmed during project discovery.</p>

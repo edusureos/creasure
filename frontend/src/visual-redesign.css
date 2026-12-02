@@ -10,15 +10,6 @@
   font-size: 14px;
 }
 
-.magnetic-dot-canvas {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-}
-
 .christmas-login-scene,
 .christmas-login-scene > div,
 .christmas-login-scene > section,

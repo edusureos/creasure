@@ -45,7 +45,7 @@ async function mountApplication() {
   ]);
   root.render(
     <StrictMode>
-      <ChristmasAtmosphere seasonal={false} theme="light">
+      <ChristmasAtmosphere seasonal={false}>
         <TechnologySite />
       </ChristmasAtmosphere>
     </StrictMode>,
