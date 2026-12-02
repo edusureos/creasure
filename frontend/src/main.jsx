@@ -41,7 +41,7 @@ async function mountApplication() {
   document.body.classList.add('company-site-page');
   const [{ default: TechnologySite }, { default: ChristmasAtmosphere }] = await Promise.all([
     import('./company/TechnologySite.jsx'),
-    import('./CreaSuconst apiOrigin = import.meta.envre/ChristmasAtmosphere.jsx'),
+    import('./CreaSure/ChristmasAtmosphere.jsx'),
   ]);
   root.render(
     <StrictMode>
