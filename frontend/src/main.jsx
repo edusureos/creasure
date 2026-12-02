@@ -17,7 +17,7 @@ async function mountApplication() {
       import('./CreaSure/ChristmasAtmosphere.jsx'),
       import('./App.jsx'),
     ]);
-    const apiOrigin = import.meta.env.PROD ? 'https://edusure-backend.onrender.com' : '';
+    .PROD ? 'https://edusure-backend.onrender.com' : '';
     if (apiOrigin) {
       const originalFetch = window.fetch.bind(window);
       window.fetch = (input, init) => {
@@ -41,7 +41,7 @@ async function mountApplication() {
   document.body.classList.add('company-site-page');
   const [{ default: TechnologySite }, { default: ChristmasAtmosphere }] = await Promise.all([
     import('./company/TechnologySite.jsx'),
-    import('./CreaSure/ChristmasAtmosphere.jsx'),
+    import('./CreaSuconst apiOrigin = import.meta.envre/ChristmasAtmosphere.jsx'),
   ]);
   root.render(
     <StrictMode>
