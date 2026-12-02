@@ -1,9 +1,12 @@
+import io
+import os
 import tempfile
 from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
+from openpyxl import Workbook
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -145,6 +148,40 @@ class BulkStudentEnrollmentTests(APITestCase):
         self.assertEqual(response.data['total_processed'], 1)
         imported_student = User.objects.get(username='1010260002')
         self.assertEqual(imported_student.school_id, 101)
+
+    def test_school_admin_uploads_and_imports_excel_file(self):
+        admin = User.objects.create_user(
+            username='1012260001',
+            password='test-password',
+            role=User.Role.SCHOOL_ADMIN,
+            school_id=101,
+        )
+        self.client.force_authenticate(user=admin)
+
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.append(['userid', 'first_name', 'last_name', 'class', 'section', 'mobile_number'])
+        sheet.append(['', 'Ada', 'Lovelace', '6', 'A', '1234567890'])
+        contents = io.BytesIO()
+        workbook.save(contents)
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                upload = SimpleUploadedFile(
+                    'students.xlsx',
+                    contents.getvalue(),
+                    content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                )
+                response = self.client.post(
+                    self.endpoint,
+                    {'file': upload},
+                    format='multipart',
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(response.data['total_processed'], 1)
+                self.assertTrue(os.path.isfile(response.data['saved_file']))
+                self.assertEqual(StudentProfile.objects.get(first_name='Ada').class_grade, '6')
 
 
 class ClassAttendanceMedicalTests(APITestCase):
