@@ -17,7 +17,7 @@ async function mountApplication() {
       import('./CreaSure/ChristmasAtmosphere.jsx'),
       import('./App.jsx'),
     ]);
-    .PROD ? 'https://edusure-backend.onrender.com' : '';
+    const apiOrigin = import.meta.env.PROD ? 'https://edusure-backend.onrender.com' : '';
     if (apiOrigin) {
       const originalFetch = window.fetch.bind(window);
       window.fetch = (input, init) => {
