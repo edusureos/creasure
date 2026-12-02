@@ -92,10 +92,10 @@ const portalModules = [
 ];
 
 const team = [
-  { name: 'Prince Chaudhary', role: 'Founder', image: '/team/prince-chaudhary.jpg' },
-  { name: 'Rajkumar Kushwaha', role: 'Manager', image: '/team/rajkumar-kushwaha.jpg' },
-  { name: 'Anushka Sharma', role: 'Frontend Head', image: '/team/anushka-sharma.jpg' },
-  { name: 'Radhika Singhal', role: 'Backend Head', image: '/team/radhika-singhal.jpg' },
+  { name: 'Prince Chaudhary', role: 'Founder', description: 'Leads the company vision, ideas, and direction.', image: '/team/prince-chaudhary.jpg' },
+  { name: 'Rajkumar Kushwaha', role: 'Manager', description: 'Coordinates teams, responsibilities, and project delivery.', image: '/team/rajkumar-kushwaha.jpg' },
+  { name: 'Anushka Sharma', role: 'Frontend Head', description: 'Shapes polished, accessible, and interactive user experiences.', image: '/team/anushka-sharma.jpg' },
+  { name: 'Radhika Singhal', role: 'Backend Head', description: 'Builds reliable systems, APIs, and application foundations.', image: '/team/radhika-singhal.jpg' },
 ];
 
 const routes = {
@@ -424,6 +424,7 @@ function TeamCards({ preview = false }) {
               {preview && <span className="ct-team-index">0{index + 1} / TEAM</span>}
               <h3>{member.name}</h3>
               <p>{member.role}</p>
+              {!preview && <small>{member.description}</small>}
             </div>
             <ArrowUpRight className="ct-team-arrow" size={16} aria-hidden="true" />
           </Reveal>
@@ -649,9 +650,17 @@ function HomePage() {
         </div>
       </section>
 
+      <section className="ct-section ct-home-team ct-container">
+        <div className="ct-home-team-heading">
+          <Reveal><Eyebrow>06 / THE PEOPLE BEHIND CREASURE</Eyebrow><h2>Creative minds.<br /><span>Shared ambition.</span></h2></Reveal>
+          <Reveal delay={0.08}><p>Meet the founder, manager, and technology leads guiding Creasure's growth.</p><ButtonLink href="/team" secondary>Meet our team <ArrowRight size={15} /></ButtonLink></Reveal>
+        </div>
+        <TeamCards preview />
+      </section>
+
       <section className="ct-section ct-updates-section">
         <div className="ct-updates-inner ct-container">
-          <div><Eyebrow>06 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
+          <div><Eyebrow>07 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
           <div className="ct-empty-update"><span className="ct-empty-icon"><CalendarDays size={19} /></span><strong>No public announcements yet</strong><span>We will share confirmed milestones and product news here.</span><a href="/news">Visit News & Updates <ArrowRight size={15} /></a></div>
         </div>
       </section>
@@ -709,6 +718,14 @@ function AboutPage() {
       <section className="ct-section ct-founder-note ct-container">
         <Reveal><span className="ct-founder-icon"><Users size={19} /></span><Eyebrow>FOUNDER'S MESSAGE</Eyebrow><h2>A personal message from the founder is <span>not yet published.</span></h2><p>We will add approved words from Prince Chaudhary when they are available.</p></Reveal>
         <ButtonLink href="/team">Meet the team <ArrowRight size={16} /></ButtonLink>
+      </section>
+      <section className="ct-section ct-future-section ct-container">
+        <Reveal><Eyebrow>LOOKING FORWARD</Eyebrow><h2>Build broader capabilities.<br /><span>Stay grounded in real needs.</span></h2></Reveal>
+        <div className="ct-future-grid">
+          <Reveal><Rocket size={21} /><h3>Expand useful products</h3><p>Grow beyond the current education portal into thoughtfully selected technology opportunities.</p></Reveal>
+          <Reveal delay={0.06}><Network size={21} /><h3>Strengthen partnerships</h3><p>Collaborate with institutions and teams seeking clear, practical digital solutions.</p></Reveal>
+          <Reveal delay={0.12}><Sparkles size={21} /><h3>Explore emerging technology</h3><p>Research AI and automation only where a verified use case supports their adoption.</p></Reveal>
+        </div>
       </section>
     </>
   );
@@ -870,6 +887,10 @@ function ProductsPage() {
           <div className="ct-product-module-grid">{portalModules.map(({ title, icon: Icon }, index) => <Reveal className="ct-product-module" key={title} delay={index * 0.04}><span>0{index + 1}</span><Icon size={21} /><h3>{title}</h3><p>Available through the existing portal, subject to institution configuration.</p></Reveal>)}</div>
         </div>
       </section>
+      <section className="ct-section ct-product-status-section ct-container">
+        <Reveal className="ct-product-update"><Eyebrow>DEVELOPMENT STATUS</Eyebrow><h2>Available now.<br /><span>Continuously improving.</span></h2><p>The CreaSure education portal is the current Creasure product. Screenshots and demonstrations shown here are product previews, not live institution data.</p></Reveal>
+        <Reveal className="ct-product-update-list" delay={0.08}><div><span>01</span><strong>Live product</strong><i>Portal access available</i></div><div><span>02</span><strong>Updates</strong><i>Published when confirmed</i></div><div><span>03</span><strong>New modules</strong><i>Subject to institution setup</i></div></Reveal>
+      </section>
     </>
   );
 }
@@ -892,6 +913,11 @@ function ProjectsPage() {
           </div>
         </Reveal>
         <div className="ct-projects-footnote"><span><ShieldCheck size={16} /></span><p>Additional completed projects, client permissions, and demonstration links have not been provided for publication.</p></div>
+        <div className="ct-project-status-grid">
+          <Reveal><span>01</span><div><Eyebrow>COMPLETED</Eyebrow><h3>CreaSure Education Portal</h3><p>Current frontend product represented in this public website.</p></div></Reveal>
+          <Reveal delay={0.06}><span>02</span><div><Eyebrow>ONGOING</Eyebrow><h3>Product improvements</h3><p>Feature, interface, and workflow updates continue through confirmed project work.</p></div></Reveal>
+          <Reveal delay={0.12}><span>03</span><div><Eyebrow>UPCOMING</Eyebrow><h3>Future portfolio work</h3><p>Additional projects will appear only after details and demonstration assets are approved.</p></div></Reveal>
+        </div>
       </section>
     </>
   );
@@ -1033,12 +1059,35 @@ function IdeaStudioPage() {
 }
 
 function CareersPage() {
+  const submitInterest = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const subject = encodeURIComponent(`Career enquiry: ${data.get('interest')}`);
+    const body = encodeURIComponent([
+      `Name: ${data.get('name')}`,
+      `Email: ${data.get('email')}`,
+      `Interest: ${data.get('interest')}`,
+      `Details: ${data.get('details')}`,
+    ].join('\n'));
+    window.location.href = `mailto:creasuretechnologies@gmail.com?subject=${subject}&body=${body}`;
+  };
+
   return (
     <>
       <PageIntro eyebrow="Careers & opportunities" title={<>Make room for<br /><span>good work.</span></>} copy="We welcome interest in future internships, roles, and collaborations. No active positions or application process have been supplied for publication." />
       <section className="ct-section ct-careers-section ct-container">
         <Reveal className="ct-careers-status"><span className="ct-careers-icon"><BriefcaseBusiness size={22} /></span><Eyebrow>OPPORTUNITIES</Eyebrow><h2>No open roles <span>announced.</span></h2><p>When a position is confirmed, this page will include its responsibilities, eligibility, and application route.</p><span className="ct-status-pill"><i /> No active listings</span></Reveal>
         <Reveal className="ct-collab-card"><Eyebrow>COLLABORATE</Eyebrow><h2>Have a project or a learning opportunity in mind?</h2><p>Use the Idea Studio to prepare a brief locally. It won't be sent until an official enquiry channel is connected.</p><ButtonLink href="/idea-studio">Prepare a project brief <ArrowRight size={16} /></ButtonLink></Reveal>
+      </section>
+      <section className="ct-section ct-career-form-section ct-container">
+        <Reveal className="ct-career-form-copy"><Eyebrow>EXPRESS YOUR INTEREST</Eyebrow><h2>Tell us where you'd like to <span>contribute.</span></h2><p>This form prepares an email using your default email application. No personal data is stored by the website.</p></Reveal>
+        <Reveal as="form" className="ct-career-form" onSubmit={submitInterest}>
+          <label><span>Your name</span><input name="name" type="text" required placeholder="Full name" /></label>
+          <label><span>Email address</span><input name="email" type="email" required placeholder="you@example.com" /></label>
+          <label className="ct-career-form-wide"><span>Opportunity</span><select name="interest" defaultValue="Internship"><option>Internship</option><option>Career opportunity</option><option>Collaboration</option><option>Project enquiry</option></select></label>
+          <label className="ct-career-form-wide"><span>About you</span><textarea name="details" required rows="5" placeholder="Skills, interests, experience, or what you'd like to explore" /></label>
+          <button className="ct-button ct-career-form-wide" type="submit">Send opportunity email <ArrowUpRight size={15} /></button>
+        </Reveal>
       </section>
     </>
   );
@@ -1056,6 +1105,19 @@ function NewsPage() {
 }
 
 function ContactPage() {
+  const submitEnquiry = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const subject = encodeURIComponent(`Website enquiry: ${data.get('topic')}`);
+    const body = encodeURIComponent([
+      `Name: ${data.get('name')}`,
+      `Email: ${data.get('email')}`,
+      `Topic: ${data.get('topic')}`,
+      `Message: ${data.get('message')}`,
+    ].join('\n'));
+    window.location.href = `mailto:creasuretechnologies@gmail.com?subject=${subject}&body=${body}`;
+  };
+
   return (
     <>
       <PageIntro eyebrow="Contact" title="Contact Us" copy="Reach Creasure Technologies through any of the channels below." />
@@ -1076,6 +1138,16 @@ function ContactPage() {
           <span>YouTube</span>
           <strong>@creasuretechnologies</strong>
         </a>
+      </section>
+      <section className="ct-section ct-enquiry-section ct-container">
+        <Reveal className="ct-enquiry-copy"><Eyebrow>START A CONVERSATION</Eyebrow><h2>Have an idea or a <span>clear challenge?</span></h2><p>Tell us what you want to create. This opens an email draft in your email application.</p></Reveal>
+        <Reveal as="form" className="ct-enquiry-form" onSubmit={submitEnquiry}>
+          <label><span>Your name</span><input name="name" type="text" required placeholder="Full name" /></label>
+          <label><span>Email address</span><input name="email" type="email" required placeholder="you@example.com" /></label>
+          <label className="ct-enquiry-wide"><span>How can we help?</span><select name="topic" defaultValue="Software development"><option>Software development</option><option>Website or web application</option><option>Education technology</option><option>Workflow automation</option><option>Collaboration</option></select></label>
+          <label className="ct-enquiry-wide"><span>Your message</span><textarea name="message" required rows="6" placeholder="Share a little about your goal, timeline, or challenge" /></label>
+          <button className="ct-button ct-enquiry-wide" type="submit">Prepare enquiry <ArrowUpRight size={15} /></button>
+        </Reveal>
       </section>
     </>
   );

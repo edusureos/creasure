@@ -276,7 +276,7 @@ class AdminStudentListCreateView(APIView):
 
 
 class AdminStudentDetailView(APIView):
-    """Edit student profile or activate/deactivate account"""
+    """Edit, activate/deactivate, or permanently delete a student account"""
 
     permission_classes = [IsAuthenticated, IsSchoolAdmin]
 
@@ -304,6 +304,27 @@ class AdminStudentDetailView(APIView):
                 student_user.save(update_fields=user_fields)
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @extend_schema(responses={200: {"type": "object"}})
+    def delete(self, request, username):
+        student_user = get_object_or_404(
+            User,
+            username=username,
+            school_id=request.user.school_id,
+            role=User.Role.STUDENT,
+        )
+        display_name = (
+            f"{student_user.first_name} {student_user.last_name}".strip()
+            or student_user.username
+        )
+        student_user.delete()
+        return Response(
+            {
+                "detail": f"Deleted student account {display_name}.",
+                "deleted_username": username,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class AdminTeacherListCreateView(APIView):

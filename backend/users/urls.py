@@ -22,6 +22,7 @@ from .views import (
     AdminAttendanceOverviewView,
     AdminResetStudentPasswordView,
     MonthlyAttendanceRegisterView,
+    AdminBulkDeleteStudentsView,
 
 )
 from .bulk_views import BulkStudentEnrollmentView

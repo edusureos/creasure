@@ -5262,3 +5262,315 @@ body.company-site-page {
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
 }
+
+.ct-home-team {
+  padding-top: 50px;
+}
+
+.ct-home-team-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 420px);
+  align-items: end;
+  gap: 30px;
+}
+
+.ct-home-team-heading h2 {
+  margin-top: 12px;
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+  font-size: clamp(38px, 5vw, 60px);
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+
+.ct-home-team-heading h2 span {
+  color: var(--ct-blue);
+}
+
+.ct-home-team-heading > div:last-child p {
+  color: var(--ct-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.ct-home-team-heading .ct-button {
+  margin-top: 18px;
+}
+
+.ct-team-card small {
+  display: block;
+  max-width: 270px;
+  margin-top: 7px;
+  color: var(--ct-muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.ct-team-scroll-section .ct-team-card-featured small {
+  color: #42627b;
+  font-size: 11px;
+}
+
+.ct-future-section {
+  display: grid;
+  grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr);
+  gap: 28px;
+  margin-top: 20px;
+  padding-block: 55px;
+  border-top: 1px solid var(--ct-border);
+}
+
+.ct-future-section h2 {
+  margin-top: 12px;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+.ct-future-section h2 span {
+  color: var(--ct-blue);
+}
+
+.ct-future-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ct-future-grid > div {
+  min-height: 210px;
+  padding: 20px;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  background: rgb(14 29 49 / 75%);
+}
+
+.ct-future-grid svg {
+  color: var(--ct-cyan);
+}
+
+.ct-future-grid h3 {
+  margin-top: 38px;
+  font-size: 15px;
+}
+
+.ct-future-grid p {
+  margin-top: 8px;
+  color: var(--ct-muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.ct-product-status-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-block: 20px 55px;
+}
+
+.ct-product-update,
+.ct-product-update-list {
+  padding: 28px;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  background: rgb(14 29 49 / 72%);
+}
+
+.ct-product-update h2 {
+  margin-top: 12px;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+.ct-product-update h2 span {
+  color: var(--ct-blue);
+}
+
+.ct-product-update p {
+  margin-top: 14px;
+  color: var(--ct-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.ct-product-update-list {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+
+.ct-product-update-list > div {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--ct-border);
+  border-radius: 8px;
+}
+
+.ct-product-update-list span {
+  color: var(--ct-cyan);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.ct-product-update-list strong {
+  font-size: 12px;
+}
+
+.ct-product-update-list i {
+  color: var(--ct-muted);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.ct-project-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.ct-project-status-grid > div {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--ct-border);
+  border-radius: 8px;
+  background: rgb(14 29 49 / 68%);
+}
+
+.ct-project-status-grid > div > span {
+  color: var(--ct-cyan);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.ct-project-status-grid h3 {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.ct-project-status-grid p {
+  margin-top: 7px;
+  color: var(--ct-muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.ct-career-form-section,
+.ct-enquiry-section {
+  display: grid;
+  grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: start;
+  padding-block: 30px 70px;
+}
+
+.ct-career-form-copy h2,
+.ct-enquiry-copy h2 {
+  margin-top: 12px;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+.ct-career-form-copy h2 span,
+.ct-enquiry-copy h2 span {
+  color: var(--ct-blue);
+}
+
+.ct-career-form-copy p,
+.ct-enquiry-copy p {
+  max-width: 410px;
+  margin-top: 14px;
+  color: var(--ct-muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.ct-career-form,
+.ct-enquiry-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--ct-border);
+  border-radius: 10px;
+  background: rgb(14 29 49 / 72%);
+}
+
+.ct-career-form label,
+.ct-enquiry-form label {
+  display: grid;
+  gap: 7px;
+}
+
+.ct-career-form label > span,
+.ct-enquiry-form label > span {
+  color: #c5d3e1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.ct-career-form input,
+.ct-career-form select,
+.ct-career-form textarea,
+.ct-enquiry-form input,
+.ct-enquiry-form select,
+.ct-enquiry-form textarea {
+  width: 100%;
+  border: 1px solid var(--ct-border-strong);
+  border-radius: 7px;
+  background: #fffdf7;
+  color: #0a192f;
+  padding: 12px 13px;
+  resize: vertical;
+}
+
+.ct-career-form-wide,
+.ct-enquiry-wide {
+  grid-column: 1 / -1;
+}
+
+.ct-career-form button,
+.ct-enquiry-form button {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+@media (max-width: 860px) {
+  .ct-home-team-heading,
+  .ct-future-section,
+  .ct-product-status-section,
+  .ct-career-form-section,
+  .ct-enquiry-section {
+    grid-template-columns: 1fr;
+  }
+
+  .ct-future-grid,
+  .ct-project-status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .ct-career-form,
+  .ct-enquiry-form {
+    grid-template-columns: 1fr;
+  }
+
+  .ct-career-form-wide,
+  .ct-enquiry-wide {
+    grid-column: auto;
+  }
+
+  .ct-product-update-list > div {
+    grid-template-columns: 30px 1fr;
+  }
+
+  .ct-product-update-list i {
+    grid-column: 2;
+  }
+}

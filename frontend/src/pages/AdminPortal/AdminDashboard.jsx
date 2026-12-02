@@ -400,6 +400,22 @@ function ConfirmDialog({ student, busy, error, onCancel, onConfirm }) {
   return <Modal title="Deactivate student?" description="This changes the student’s account status on the server." onClose={onCancel}><div className="adm-confirm-copy"><span><CircleAlert size={19} /></span><p>Deactivate <strong>{displayName(student)}</strong> ({student.user_id})? You can reactivate the account later if needed.</p></div>{error && <div className="adm-form-error" role="alert"><CircleAlert size={15} />{error}</div>}<div className="adm-form-actions"><Button variant="outline" onClick={onCancel}>Cancel</Button><Button variant="danger" disabled={busy} onClick={onConfirm}>{busy ? 'Updating…' : 'Deactivate account'}</Button></div></Modal>;
 }
 
+function DeleteStudentDialog({ student, busy, error, onCancel, onConfirm }) {
+  return (
+    <Modal title="Delete student permanently?" description="This permanently removes the student account and profile." onClose={onCancel}>
+      <div className="adm-confirm-copy">
+        <span><Trash2 size={19} /></span>
+        <p>Delete <strong>{displayName(student)}</strong> ({student.user_id})? This action cannot be undone.</p>
+      </div>
+      {error && <div className="adm-form-error" role="alert"><CircleAlert size={15} />{error}</div>}
+      <div className="adm-form-actions">
+        <Button variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button variant="danger" disabled={busy} onClick={onConfirm}>{busy ? 'Deleting…' : 'Delete student'}</Button>
+      </div>
+    </Modal>
+  );
+}
+
 function CredentialsDialog({ credentials, onClose }) {
   const rows = credentials.map((item) => ({
     'Account ID': item.user_id || item.userId || '',
@@ -469,7 +485,7 @@ function MetricCard({ icon: Icon, label, value, detail, onClick }) {
   return <button className="adm-metric-card" onClick={onClick}><span className="adm-metric-icon"><Icon size={21} /></span><span className="adm-metric-label">{label}</span><strong>{value}</strong><span className="adm-metric-detail">{detail}</span><ArrowRight size={15} className="adm-metric-arrow" /></button>;
 }
 
-function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, onRetry, onRefresh, previewMode }) {
+function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, onDelete, onRetry, onRefresh, previewMode }) {
   const [grade, setGrade] = useState('all');
   const [section, setSection] = useState('all');
   const [page, setPage] = useState(1);
@@ -559,7 +575,7 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
               title="Student directory" 
               disabled={resource.loading} />
               <IconButton label="Refresh students" onClick={onRefresh}><ArrowDownToLine size={16} /></IconButton></>}</>}>
-        {resource.loading ? <LoadingPanel /> : resource.error ? <ErrorPanel error={resource.error} onRetry={onRetry} /> : rows.length === 0 ? <EmptyState icon={Users} title={resource.data.length ? 'No matching student records.' : 'No student records available yet.'} description={resource.data.length ? 'Try another search or filter.' : previewMode ? 'This read-only preview does not load student records.' : 'When student records are available for this school, they will appear here.'} action={!previewMode && !resource.data.length && <Button variant="outline" onClick={onAdd}><Plus size={15} /> Add student</Button>} /> : <><div className="adm-table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Class</th><th>Admission no.</th><th>Contact</th><th>Account</th><th>Actions</th></tr></thead><tbody>{visible.map((student) => <tr key={student.user_id}><td><div className="adm-person"><Avatar name={displayName(student)} /><strong>{displayName(student)}</strong></div></td><td className="adm-id">{student.user_id}</td><td>{[student.class_grade, student.section].filter(Boolean).join(' · ') || 'Not assigned'}</td><td>{student.admission_number || '—'}</td><td>{student.registered_phone || '—'}</td><td><Status active={student.is_active}>{student.is_active ? 'Active' : 'Inactive'}</Status></td><td><div className="adm-row-actions"><IconButton label={`Edit ${displayName(student)}`} onClick={() => onEdit(student)}><Pencil size={15} /></IconButton><IconButton label={student.is_active ? `Deactivate ${displayName(student)}` : `Reactivate ${displayName(student)}`} onClick={() => onDeactivate(student)}><UserRound size={15} /></IconButton></div></td></tr>)}</tbody></table></div><Pagination count={rows.length} page={page} onChange={setPage} /></>}
+        {resource.loading ? <LoadingPanel /> : resource.error ? <ErrorPanel error={resource.error} onRetry={onRetry} /> : rows.length === 0 ? <EmptyState icon={Users} title={resource.data.length ? 'No matching student records.' : 'No student records available yet.'} description={resource.data.length ? 'Try another search or filter.' : previewMode ? 'This read-only preview does not load student records.' : 'When student records are available for this school, they will appear here.'} action={!previewMode && !resource.data.length && <Button variant="outline" onClick={onAdd}><Plus size={15} /> Add student</Button>} /> : <><div className="adm-table-scroll"><table><thead><tr><th>Student</th><th>Student ID</th><th>Class</th><th>Admission no.</th><th>Contact</th><th>Account</th><th>Actions</th></tr></thead><tbody>{visible.map((student) => <tr key={student.user_id}><td><div className="adm-person"><Avatar name={displayName(student)} /><strong>{displayName(student)}</strong></div></td><td className="adm-id">{student.user_id}</td><td>{[student.class_grade, student.section].filter(Boolean).join(' · ') || 'Not assigned'}</td><td>{student.admission_number || '—'}</td><td>{student.registered_phone || '—'}</td><td><Status active={student.is_active}>{student.is_active ? 'Active' : 'Inactive'}</Status></td><td><div className="adm-row-actions"><IconButton label={`Edit ${displayName(student)}`} onClick={() => onEdit(student)}><Pencil size={15} /></IconButton>{!previewMode && <IconButton label={`Delete ${displayName(student)}`} className="adm-delete-action" onClick={() => onDelete(student)}><Trash2 size={15} /></IconButton>}<IconButton label={student.is_active ? `Deactivate ${displayName(student)}` : `Reactivate ${displayName(student)}`} onClick={() => onDeactivate(student)}><UserRound size={15} /></IconButton></div></td></tr>)}</tbody></table></div><Pagination count={rows.length} page={page} onChange={setPage} /></>}
       </TableCard>
     </>
   );
@@ -872,6 +888,9 @@ export default function AdminDashboard({ onLogout, previewMode = false }) {
   const [deactivating, setDeactivating] = useState(false);
   const [confirmStudent, setConfirmStudent] = useState(null);
   const [confirmError, setConfirmError] = useState('');
+  const [deleteStudent, setDeleteStudent] = useState(null);
+  const [deletingStudent, setDeletingStudent] = useState(false);
+  const [deleteStudentError, setDeleteStudentError] = useState('');
   const [confirmNotice, setConfirmNotice] = useState(null);
   const [deletingNotice, setDeletingNotice] = useState(false);
   const [noticeDeleteError, setNoticeDeleteError] = useState('');
@@ -1087,6 +1106,25 @@ export default function AdminDashboard({ onLogout, previewMode = false }) {
     }
   }
 
+  async function deleteStudentAccount(student) {
+    if (!student) return;
+    setDeletingStudent(true);
+    setDeleteStudentError('');
+    try {
+      await adminRequest(adminEndpoints.student(student.user_id), auth.token, { method: 'DELETE' });
+      replaceResource('students', (current) => ({
+        data: current.data.filter((item) => item.user_id !== student.user_id),
+      }));
+      setDeleteStudent(null);
+      setNotice(`Student ${displayName(student)} deleted.`);
+      refreshDashboard();
+    } catch (error) {
+      setDeleteStudentError(getErrorMessage(error));
+    } finally {
+      setDeletingStudent(false);
+    }
+  }
+
   if (auth.status !== 'ready') return <AuthGate state={auth} onRetry={() => setAuthAttempt((attempt) => attempt + 1)} />;
 
   const current = pageCopy[active] || pageCopy.dashboard;
@@ -1105,7 +1143,7 @@ export default function AdminDashboard({ onLogout, previewMode = false }) {
           <div className="adm-content-heading">{current[0]}</div>
           {notice && <div className="adm-toast" role="status"><Check size={15} />{notice}<IconButton label="Dismiss" onClick={() => setNotice(null)}><X size={15} /></IconButton></div>}
           {active === 'dashboard' && <DashboardPage stats={stats} statsLoading={statsLoading} statsError={statsError} notices={dashboardNotices} noticesLoading={dashboardNoticesLoading} noticesError={dashboardNoticesError} onNavigate={navTo} onRefresh={refreshDashboard} profile={auth.profile} previewMode={previewMode} />}
-          {active === 'students' && <StudentPage resource={resources.students} query={query} onQuery={setQuery} onAdd={() => setDialog({ kind: 'student', record: null })} onEdit={(record) => setDialog({ kind: 'student', record })} onDeactivate={(record) => { setConfirmError(''); setConfirmStudent(record); }} onRetry={() => loadResource('students')} onRefresh={() => loadResource('students')} onUpload={uploadStudents} previewMode={previewMode} />}
+          {active === 'students' && <StudentPage resource={resources.students} query={query} onQuery={setQuery} onAdd={() => setDialog({ kind: 'student', record: null })} onEdit={(record) => setDialog({ kind: 'student', record })} onDeactivate={(record) => { setConfirmError(''); setConfirmStudent(record); }} onDelete={(record) => { setDeleteStudentError(''); setDeleteStudent(record); }} onRetry={() => loadResource('students')} onRefresh={() => loadResource('students')} onUpload={uploadStudents} previewMode={previewMode} />}
           {active === 'teachers' && <TeacherPage resource={resources.teachers} query={query} onQuery={setQuery} onAdd={() => setDialog({ kind: 'teacher' })} onRetry={() => loadResource('teachers')} onRefresh={() => loadResource('teachers')} previewMode={previewMode} />}
           {active === 'classes' && <ClassesPage stats={stats} statsLoading={statsLoading} statsError={statsError} onRetry={refreshDashboard} query={query} onQuery={setQuery} previewMode={previewMode} />}
           {active === 'notices' && <NoticesPage resource={resources.notices} onAdd={() => setDialog({ kind: 'notice', record: null })} onEdit={(record) => setDialog({ kind: 'notice', record })} onDelete={(record) => { setNoticeDeleteError(''); setConfirmNotice(record); }} onRetry={() => loadResource('notices')} onRefresh={() => loadResource('notices')} previewMode={previewMode} />}
@@ -1127,6 +1165,7 @@ export default function AdminDashboard({ onLogout, previewMode = false }) {
       {dialog?.kind === 'teacher' && <TeacherForm busy={mutating} onClose={() => setDialog(null)} onSubmit={submitTeacher} />}
       {dialog?.kind === 'notice' && <NoticeForm record={dialog.record} busy={mutating} onClose={() => setDialog(null)} onSubmit={submitNotice} />}
       {confirmStudent && <ConfirmDialog student={confirmStudent} busy={deactivating} error={confirmError} onCancel={() => setConfirmStudent(null)} onConfirm={() => changeStudentStatus(confirmStudent)} />}
+      {deleteStudent && <DeleteStudentDialog student={deleteStudent} busy={deletingStudent} error={deleteStudentError} onCancel={() => setDeleteStudent(null)} onConfirm={() => deleteStudentAccount(deleteStudent)} />}
       {confirmNotice && <Modal title="Delete announcement?" description="This permanently removes the notice and its attachment." onClose={() => setConfirmNotice(null)}><div className="adm-confirm-copy"><span><CircleAlert size={19} /></span><p>Delete <strong>{confirmNotice.title}</strong>? This action cannot be undone.</p></div>{noticeDeleteError && <div className="adm-form-error" role="alert"><CircleAlert size={15} />{noticeDeleteError}</div>}<div className="adm-form-actions"><Button variant="outline" onClick={() => setConfirmNotice(null)}>Cancel</Button><Button variant="danger" disabled={deletingNotice} onClick={deleteNotice}>{deletingNotice ? 'Deleting…' : 'Delete notice'}</Button></div></Modal>}
       {credentials && <CredentialsDialog credentials={credentials} onClose={() => setCredentials(null)} />}
     </div>

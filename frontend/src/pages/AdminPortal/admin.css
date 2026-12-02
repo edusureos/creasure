@@ -1085,6 +1085,16 @@ button:disabled {
   gap: 3px;
 }
 
+.adm-row-actions .adm-delete-action {
+  color: #a53d3d;
+}
+
+.adm-row-actions .adm-delete-action:hover:not(:disabled) {
+  border-color: #efcaca;
+  background: #fff6f5;
+  color: #8f2828;
+}
+
 .adm-notice-action-btn {
   display: inline-flex;
   min-height: 27px;
