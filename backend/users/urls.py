@@ -18,6 +18,7 @@ from .views import (
     StudentAttendanceSummaryView,
     AdminDatabaseExportView,
     AdminSyncedBulkFilesView,
+    AdminBulkDeleteStudentsView,
     AdminAttendanceOverviewView,
     AdminResetStudentPasswordView,
     MonthlyAttendanceRegisterView,
