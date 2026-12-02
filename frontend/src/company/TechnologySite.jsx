@@ -1058,17 +1058,24 @@ function NewsPage() {
 function ContactPage() {
   return (
     <>
-      <PageIntro eyebrow="Contact & collaboration" title={<>Let's start with<br /><span>a useful conversation.</span></>} copy="Tell us what you hope to make or improve. For now, the Idea Studio can help prepare a brief locally in your browser." >
-        <ButtonLink href="/idea-studio">Open the Idea Studio <ArrowRight size={16} /></ButtonLink>
-      </PageIntro>
-      <section className="ct-section ct-contact-section ct-container">
-        <Reveal className="ct-contact-card">
-          <span className="ct-contact-icon"><Lightbulb size={20} /></span><Eyebrow>PROJECT ENQUIRIES</Eyebrow><h2>Start with an idea.</h2><p>Build a structured project brief without sharing personal information. It is not sent or stored.</p><ButtonLink href="/idea-studio">Prepare a brief <ArrowRight size={15} /></ButtonLink>
-        </Reveal>
-        <Reveal className="ct-contact-card ct-contact-card-alt" delay={0.08}>
-          <span className="ct-contact-icon"><LockKeyhole size={20} /></span><Eyebrow>EXISTING PRODUCT</Eyebrow><h2>Already using CreaSure?</h2><p>Continue to the existing portal sign-in. Authentication remains in the current portal.</p><ButtonLink secondary href="/login.html">Go to portal login <ArrowUpRight size={15} /></ButtonLink>
-        </Reveal>
-        <div className="ct-contact-disclosure"><ShieldCheck size={16} /><p>No public business email, social profile, or enquiry endpoint has been provided. This site does not accept or transmit contact form submissions.</p></div>
+      <PageIntro eyebrow="Contact" title="Contact Us" copy="Reach Creasure Technologies through any of the channels below." />
+      <section className="ct-section ct-contact-section ct-container" aria-label="Contact details">
+        <a className="ct-contact-method" href="tel:7310680106">
+          <span>Contact No</span>
+          <strong>7310680106</strong>
+        </a>
+        <a className="ct-contact-method" href="mailto:creasuretechnologies@gmail.com">
+          <span>Email</span>
+          <strong>creasuretechnologies@gmail.com</strong>
+        </a>
+        <a className="ct-contact-method" href="https://www.instagram.com/creasure_technologies?evlk=MzA5NWRpOHVwMnlt" target="_blank" rel="noopener noreferrer">
+          <span>Instagram</span>
+          <strong>@creasure_technologies</strong>
+        </a>
+        <a className="ct-contact-method" href="https://youtube.com/@creasuretechnologies?si=2F8uVjipwNLb4ZPJ" target="_blank" rel="noopener noreferrer">
+          <span>YouTube</span>
+          <strong>@creasuretechnologies</strong>
+        </a>
       </section>
     </>
   );
