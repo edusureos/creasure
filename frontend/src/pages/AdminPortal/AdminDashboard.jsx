@@ -485,7 +485,7 @@ function MetricCard({ icon: Icon, label, value, detail, onClick }) {
   return <button className="adm-metric-card" onClick={onClick}><span className="adm-metric-icon"><Icon size={21} /></span><span className="adm-metric-label">{label}</span><strong>{value}</strong><span className="adm-metric-detail">{detail}</span><ArrowRight size={15} className="adm-metric-arrow" /></button>;
 }
 
-function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, onDelete, onRetry, onRefresh, previewMode }) {
+function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, onUpload, onDelete, onRetry, onRefresh, previewMode }) {
   const [grade, setGrade] = useState('all');
   const [section, setSection] = useState('all');
   const [page, setPage] = useState(1);
@@ -512,6 +512,11 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
       setUploadSuccess('');
       return;
     }
+    if (typeof onUpload !== 'function') {
+      setUploadError('Upload handler is not configured.');
+      return;
+    }
+    const result = await onUpload(file);
 
     setIsUploading(true);
     setUploadError('');
