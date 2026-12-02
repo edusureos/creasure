@@ -2412,14 +2412,12 @@ body.company-site-page {
 
 .ct-team-scroll-section {
   position: relative;
-  height: calc(100vh + var(--ct-team-scroll-runway, 0px));
+  padding-block: 18px 34px;
 }
 
 .ct-team-scroll-viewport {
-  position: sticky;
-  top: 76px;
+  position: relative;
   display: flex;
-  height: calc(100vh - 76px);
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
@@ -2429,7 +2427,7 @@ body.company-site-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 14px;
   margin-bottom: 18px;
   color: var(--ct-muted);
   font-size: 10px;
@@ -2438,16 +2436,54 @@ body.company-site-page {
   text-transform: uppercase;
 }
 
+.ct-team-scroll-cue p {
+  margin: 0;
+}
+
+.ct-team-scroll-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid var(--ct-border);
+  border-radius: 6px;
+  background: var(--ct-panel);
+  color: var(--ct-text);
+  font: inherit;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.ct-team-scroll-toggle:hover,
+.ct-team-scroll-toggle:focus-visible {
+  border-color: var(--ct-cyan);
+  color: var(--ct-cyan);
+}
+
 .ct-team-scroll-track {
   position: relative;
-  width: 100%;
+  display: flex;
+  width: max-content;
   flex: 0 0 auto;
+  animation: ct-team-path-loop 38s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.ct-team-scroll-section.is-active:not(.is-paused) .ct-team-scroll-track {
+  animation-play-state: running;
+}
+
+@keyframes ct-team-path-loop {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 .ct-team-scroll-content {
   position: relative;
+  flex: 0 0 auto;
   width: max-content;
-  min-width: 100%;
   height: clamp(500px, 72vh, 620px);
   padding-right: clamp(60px, 8vw, 100px);
 }
@@ -3116,11 +3152,6 @@ body.company-site-page {
     min-height: 70px;
   }
 
-  .ct-team-scroll-viewport {
-    top: 70px;
-    height: calc(100vh - 70px);
-  }
-
   .ct-menu-toggle {
     display: inline-flex;
     margin-left: auto;
@@ -3228,12 +3259,12 @@ body.company-site-page {
 }
 
 @media (max-height: 600px) {
-  .ct-team-scroll-viewport {
-    top: 8px;
-    height: calc(100vh - 8px);
+  .ct-team-scroll-cue {
+    margin-bottom: 8px;
+    font-size: 9px;
   }
 
-  .ct-team-scroll-cue {
+  .ct-team-scroll-cue p {
     display: none;
   }
 
