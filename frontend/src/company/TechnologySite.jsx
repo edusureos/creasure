@@ -650,17 +650,9 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="ct-section ct-home-team ct-container">
-        <div className="ct-home-team-heading">
-          <Reveal><Eyebrow>06 / THE PEOPLE BEHIND CREASURE</Eyebrow><h2>Creative minds.<br /><span>Shared ambition.</span></h2></Reveal>
-          <Reveal delay={0.08}><p>Meet the founder, manager, and technology leads guiding Creasure's growth.</p><ButtonLink href="/team" secondary>Meet our team <ArrowRight size={15} /></ButtonLink></Reveal>
-        </div>
-        <TeamCards preview />
-      </section>
-
       <section className="ct-section ct-updates-section">
         <div className="ct-updates-inner ct-container">
-          <div><Eyebrow>07 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
+          <div><Eyebrow>06 / NEWS & UPDATES</Eyebrow><h2>Good work deserves <span>good updates.</span></h2><p>Official announcements will appear here when they are ready to share.</p></div>
           <div className="ct-empty-update"><span className="ct-empty-icon"><CalendarDays size={19} /></span><strong>No public announcements yet</strong><span>We will share confirmed milestones and product news here.</span><a href="/news">Visit News & Updates <ArrowRight size={15} /></a></div>
         </div>
       </section>

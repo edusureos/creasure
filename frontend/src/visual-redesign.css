@@ -35,11 +35,6 @@ body.christmas-enabled .christmas-login-scene section {
   border-bottom: 1.5px solid var(--color-creasure-ink);
 }
 
-.adm-app .adm-brand img {
-  border: 1.5px solid var(--color-creasure-ink);
-  border-radius: 9px;
-}
-
 .adm-app .adm-navigation {
   padding: 14px 12px;
 }

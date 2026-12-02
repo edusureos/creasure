@@ -104,9 +104,6 @@ button:disabled {
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
-  border: 1px solid #e8edf2;
-  border-radius: 11px;
-  background: #fff;
   object-fit: contain;
 }
 
@@ -2410,8 +2407,9 @@ button:disabled {
 }
 
 .adm-brand img {
-  border: 1.5px solid var(--color-creasure-ink);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .adm-navigation {

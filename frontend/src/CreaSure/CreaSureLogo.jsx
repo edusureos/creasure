@@ -8,7 +8,7 @@ const logoSizes = {
 
 export default function CreaSureLogo({ size = 'md', className = '' }) {
   return (
-    <div className={`christmas-logo-mark relative flex-shrink-0 rounded-lg bg-[#f4f0e5] shadow-sm ring-1 ring-slate-300/70 ${logoSizes[size] || logoSizes.md} ${className}`}>
+    <div className={`christmas-logo-mark relative flex-shrink-0 ${logoSizes[size] || logoSizes.md} ${className}`}>
       <img
         src="/creasure-technologies-logo.png"
         alt="Creasure Technologies"
