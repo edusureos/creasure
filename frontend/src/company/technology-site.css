@@ -2515,9 +2515,9 @@ body.company-site-page {
 }
 
 .ct-team-path-highlight {
-  stroke: #7ce8ef;
+  stroke: #0284c7;
   stroke-width: 3px;
-  opacity: .7;
+  opacity: 1;
 }
 
 .ct-team-path-mobile {
@@ -2575,7 +2575,7 @@ body.company-site-page {
 }
 
 .ct-team-card-featured h3 {
-  margin-top: 6px !important;
+  margin-top: 0 !important;
 }
 
 .ct-lab-section {
@@ -4793,7 +4793,15 @@ body.company-site-page {
 }
 
 .ct-team-scroll-section .ct-team-card-featured p {
-  color: #40556a;
+  display: inline-block;
+  margin: 8px 0 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #7dd3fc;
+  color: #075985;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.35;
 }
 
 .ct-team-scroll-section .ct-team-card-featured .ct-team-index {

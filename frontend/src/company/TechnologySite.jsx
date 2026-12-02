@@ -421,7 +421,7 @@ function TeamCards({ preview = false }) {
               <img className="ct-team-photo" src={member.image} alt={`Portrait of ${member.name}`} loading={preview ? 'lazy' : 'eager'} />
             )}
             <div className="ct-team-card-copy">
-              <span className="ct-team-index">0{index + 1} / TEAM</span>
+              {preview && <span className="ct-team-index">0{index + 1} / TEAM</span>}
               <h3>{member.name}</h3>
               <p>{member.role}</p>
             </div>
@@ -461,12 +461,23 @@ function TeamScrollSection({ children }) {
           {Array.from({ length: reduceMotion ? 1 : 2 }, (_, index) => (
             <div key={index} className="ct-team-scroll-content" aria-hidden={index > 0}>
               <svg className="ct-team-path-art" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id={`ct-team-path-gradient-${index}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#f43f5e" />
+                    <stop offset="16.67%" stopColor="#fb923c" />
+                    <stop offset="33.33%" stopColor="#facc15" />
+                    <stop offset="50%" stopColor="#4ade80" />
+                    <stop offset="66.67%" stopColor="#38bdf8" />
+                    <stop offset="83.33%" stopColor="#8b5cf6" />
+                    <stop offset="100%" stopColor="#f43f5e" />
+                  </linearGradient>
+                </defs>
                 <path className="ct-team-path-outline ct-team-path-desktop" d="M0 380 C45 380 45 210 95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380 C900 380 950 380 1000 380" />
-                <path className="ct-team-path-line ct-team-path-desktop" d="M0 380 C45 380 45 210 95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380 C900 380 950 380 1000 380" />
-                <path className="ct-team-path-highlight ct-team-path-desktop" d="M0 380 C45 380 45 210 95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380 C900 380 950 380 1000 380" />
+                <path className="ct-team-path-line ct-team-path-desktop" style={{ stroke: `url(#ct-team-path-gradient-${index})` }} d="M0 380 C45 380 45 210 95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380 C900 380 950 380 1000 380" />
+                <path className="ct-team-path-highlight ct-team-path-desktop" style={{ stroke: `url(#ct-team-path-gradient-${index})` }} d="M0 380 C45 380 45 210 95 210 C165 210 220 380 345 380 C470 380 520 210 595 210 C670 210 720 380 845 380 C900 380 950 380 1000 380" />
                 <path className="ct-team-path-outline ct-team-path-mobile" d="M0 330 C50 330 55 190 110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330 C890 330 950 330 1000 330" />
-                <path className="ct-team-path-line ct-team-path-mobile" d="M0 330 C50 330 55 190 110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330 C890 330 950 330 1000 330" />
-                <path className="ct-team-path-highlight ct-team-path-mobile" d="M0 330 C50 330 55 190 110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330 C890 330 950 330 1000 330" />
+                <path className="ct-team-path-line ct-team-path-mobile" style={{ stroke: `url(#ct-team-path-gradient-${index})` }} d="M0 330 C50 330 55 190 110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330 C890 330 950 330 1000 330" />
+                <path className="ct-team-path-highlight ct-team-path-mobile" style={{ stroke: `url(#ct-team-path-gradient-${index})` }} d="M0 330 C50 330 55 190 110 190 C170 190 220 330 345 330 C470 330 520 190 585 190 C650 190 710 330 825 330 C890 330 950 330 1000 330" />
               </svg>
               {children}
             </div>
