@@ -492,7 +492,6 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [uploadSuccess, setUploadSuccess] = useState('');
-  const [selectedFile, setSelectedFile] = useState(null);
   const uploadInputRef = useRef(null);
   const grades = [...new Set(resource.data.map((record) => record.class_grade).filter(Boolean))].sort();
   const sections = [...new Set(resource.data.map((record) => record.section).filter(Boolean))].sort();
@@ -502,7 +501,7 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
   });
   const visible = rows.slice((page - 1) * pageSize, page * pageSize);
 
-  function handleFileSelection(event) {
+  async function handleUpload(event) {
     const file = event.currentTarget.files?.[0];
     event.currentTarget.value = '';
     if (!file) return;
@@ -511,7 +510,6 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
     if (!['xlsx', 'csv'].includes(extension || '')) {
       setUploadError('Choose an Excel (.xlsx) or CSV (.csv) file.');
       setUploadSuccess('');
-      setSelectedFile(null);
       return;
     }
     if (typeof onUpload !== 'function') {
@@ -520,20 +518,12 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
     }
     const result = await onUpload(file);
 
-    setSelectedFile(file);
-    setUploadError('');
-    setUploadSuccess('');
-  }
-
-  async function handleUpload() {
-    if (!selectedFile) return;
     setIsUploading(true);
     setUploadError('');
     setUploadSuccess('');
     try {
-      const result = await onUpload(selectedFile);
+      const result = await onUpload(file);
       setUploadSuccess(result.detail || `Successfully processed ${result.total_processed} students.`);
-      setSelectedFile(null);
     } catch (error) {
       setUploadError(getErrorMessage(error));
     } finally {
@@ -552,7 +542,7 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
               ref={uploadInputRef}
               type="file"
               accept=".xlsx,.csv"
-              onChange={handleFileSelection}
+              onChange={handleUpload}
               hidden
               aria-label="Choose student spreadsheet"
             />
@@ -562,17 +552,13 @@ function StudentPage({ resource, query, onQuery, onAdd, onEdit, onDeactivate, on
               onClick={() => uploadInputRef.current?.click()}
             >
               <Upload size={15} />
-              Choose Excel file
+              {isUploading ? 'Uploading…' : 'Upload'}
             </Button>
-            {selectedFile && <span className="adm-upload-selected" title={selectedFile.name}>{selectedFile.name}</span>}
-            {selectedFile && <Button disabled={isUploading || resource.loading} onClick={handleUpload}>
-              <Upload size={15} />{isUploading ? 'Uploading…' : 'Upload file'}
-            </Button>}
             <Button onClick={onAdd}><Plus size={16} /> Add student</Button>
           </div>
         )}
       />
-      {!previewMode && <p className="adm-upload-help">Choose an Excel (.xlsx) or CSV file, then select Upload file to import student records.</p>}
+      {!previewMode && <p className="adm-upload-help">Select an Excel (.xlsx) or CSV file from the Upload button to import student records.</p>}
       {uploadError && <p className="adm-upload-feedback is-error" role="alert">{uploadError}</p>}
       {uploadSuccess && <p className="adm-upload-feedback is-success" role="status">{uploadSuccess}</p>}
       <TableCard title="Students" count={resource.loading ? '…' : resource.data.length} description="Student profile records" 

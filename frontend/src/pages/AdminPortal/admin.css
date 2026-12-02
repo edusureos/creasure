@@ -547,15 +547,6 @@ button:disabled {
   line-height: 1.5;
 }
 
-.adm-upload-selected {
-  max-width: 220px;
-  overflow: hidden;
-  color: #536579;
-  font-size: 10px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .adm-upload-feedback {
   display: flex;
   align-items: center;
