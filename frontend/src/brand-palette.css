@@ -787,6 +787,15 @@ body.company-site-page {
   color: var(--palette-brown) !important;
 }
 
+.creasure-portal svg[class*="text-white"],
+.creasure-portal [class*="text-white"] svg {
+  color: var(--palette-brown) !important;
+}
+
+.creasure-portal .christmas-logo-mark img {
+  filter: none;
+}
+
 .adm-app :is(.adm-nav-item.active, .adm-nav-item:hover) {
   border-color: var(--palette-pink);
   background: var(--palette-green);
