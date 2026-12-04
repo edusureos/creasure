@@ -152,8 +152,13 @@ body.christmas-enabled .christmas-login-scene section {
 }
 
 .adm-app .adm-date-label {
-  color: #526579;
+  color: var(--adm-navy);
   font-size: 11px;
+  font-weight: 700;
+}
+
+.adm-app .adm-date-label svg {
+  color: var(--adm-navy);
 }
 
 .adm-app .adm-card,

@@ -759,13 +759,13 @@ function AttendanceMetricCard({
               cy="36"
               r={radius}
               fill="none"
-              stroke="#0A192F"
+              stroke="var(--palette-brown)"
               strokeWidth="6"
               strokeLinecap="round"
               strokeDasharray={`${progress} ${circumference}`}
             />
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-[13px] font-extrabold text-[#0A192F]">
+          <span className="absolute inset-0 flex items-center justify-center text-[13px] font-extrabold text-[#5D312D]">
             {percentage === null || percentage === undefined ? '—' : `${percentage.toFixed(2)}%`}
           </span>
         </div>
@@ -790,7 +790,7 @@ function AttendanceMetricCard({
       </div>
       <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500 group-hover:text-slate-900">
         <span>View Attendance</span>
-        <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-1 transition-transform" />
+        <ChevronRight className="w-3.5 h-3.5 text-[#5D312D] group-hover:translate-x-1 transition-transform" />
       </div>
     </button>
   );
@@ -804,7 +804,7 @@ function QuickCard({ title, detail, icon: Icon, onClick }) {
       aria-label={`${title}. ${detail}`}
       className="group min-h-[112px] rounded-xl px-2 py-3 flex flex-col items-center justify-center gap-2 text-center transition-colors hover:bg-pla-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pla-600/30 cursor-pointer"
     >
-      <Icon className="w-10 h-10 text-[#0A192F] stroke-[1.7] transition-colors group-hover:text-pla-700" />
+      <Icon className="w-10 h-10 text-[#5D312D] stroke-[1.7] transition-colors" />
       <span className="text-xs sm:text-[13px] font-semibold text-slate-700 transition-colors group-hover:text-[#0A192F]">
         {title}
       </span>

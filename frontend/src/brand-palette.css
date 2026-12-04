@@ -610,15 +610,6 @@ body.company-site-page {
   object-fit: contain;
 }
 
-.adm-app .adm-brand img,
-body.christmas-enabled .christmas-login-logo img {
-  filter: brightness(.72) contrast(1.22) saturate(1.18) drop-shadow(0 1px 2px rgb(93 49 45 / 22%));
-}
-
-.creasure-portal .christmas-logo-mark img {
-  filter: brightness(.48) contrast(1.28) saturate(1.08) drop-shadow(0 1px 2px rgb(93 49 45 / 28%));
-}
-
 @media (max-width: 760px) {
   .ct-site :is(.ct-universe-card, .ct-team-card, .ct-value-card, .ct-service-card, .ct-project-card, .ct-contact-method),
   .adm-app :is(.adm-card, .adm-metric-card, .adm-shortcut-card),
