@@ -787,6 +787,15 @@ body.christmas-enabled .christmas-login-logo img {
   color: var(--palette-green) !important;
 }
 
+.creasure-portal button svg {
+  color: var(--palette-brown) !important;
+  opacity: 1;
+}
+
+.creasure-portal button svg[class*="text-"] {
+  color: var(--palette-brown) !important;
+}
+
 .adm-app :is(.adm-nav-item.active, .adm-nav-item:hover) {
   border-color: var(--palette-pink);
   background: var(--palette-green);
