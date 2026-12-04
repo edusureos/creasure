@@ -806,6 +806,15 @@ body.company-site-page {
   color: var(--palette-ink);
 }
 
+.adm-app .adm-nav-item svg,
+.adm-app .adm-shortcut-icon,
+.adm-app .adm-shortcut-icon svg,
+.adm-app .adm-shortcut-card > svg,
+.adm-app .adm-notification-button svg,
+.adm-app .adm-dashboard-notices .adm-empty-icon svg {
+  color: var(--palette-brown) !important;
+}
+
 body.christmas-enabled .adm-brand::before,
 body.christmas-enabled .christmas-logo-mark::before,
 body.christmas-enabled .christmas-login-logo::before,
