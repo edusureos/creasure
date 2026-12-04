@@ -31,7 +31,7 @@ const navigation = [
 
 const schoolBranding = {
   name: 'Prince Learning Academy',
-  logo: '/prince-learning-academy-logo.jpeg',
+  logo: '/creasure-technologies-logo.png',
 };
 
 const pageCopy = {
@@ -86,7 +86,7 @@ function Button({ variant = 'primary', children, className = '', ...props }) {
 function Brand({ compact = false }) {
   return (
     <div className={`adm-brand${compact ? ' adm-brand-compact' : ''}`}>
-      <img src={schoolBranding.logo} alt={`${schoolBranding.name} logo`} />
+      <img src={schoolBranding.logo} alt="CreaSure Technologies logo" />
       {!compact && <div><strong>{schoolBranding.name}</strong><span>ADMIN PORTAL</span></div>}
     </div>
   );

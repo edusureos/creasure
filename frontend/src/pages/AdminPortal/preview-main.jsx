@@ -5,6 +5,7 @@ import ChristmasAtmosphere from '../../CreaSure/ChristmasAtmosphere';
 import '../../index.css';
 import './admin.css';
 import '../../visual-redesign.css';
+import '../../brand-palette.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -17,6 +17,7 @@ async function mountApplication() {
       import('./CreaSure/ChristmasAtmosphere.jsx'),
       import('./App.jsx'),
     ]);
+    await import('./brand-palette.css');
     const apiOrigin = import.meta.env.PROD ? 'https://edusure-backend.onrender.com' : '';
     if (apiOrigin) {
       const originalFetch = window.fetch.bind(window);
@@ -43,6 +44,7 @@ async function mountApplication() {
     import('./company/TechnologySite.jsx'),
     import('./CreaSure/ChristmasAtmosphere.jsx'),
   ]);
+  await import('./brand-palette.css');
   root.render(
     <StrictMode>
       <ChristmasAtmosphere seasonal={false}>
