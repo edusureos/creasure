@@ -3,6 +3,7 @@ import LoginForm from './CreaSure/LoginForm';
 import IllustrationSide from './CreaSure/IllustrationSide';
 import PortalPage from './CreaSure/PortalPage';
 import AdminDashboard from './pages/AdminPortal/AdminDashboard';
+import AmbientField from './CreaSure/AmbientField';
 
 const adminRoles = new Set(['SCHOOL_ADMIN', 'SUPER_ADMIN']);
 const portalRoles = new Set(['STUDENT', 'TEACHER']);
@@ -114,6 +115,7 @@ export default function App() {
 
   return (
     <main className="christmas-login-scene min-h-screen w-full bg-[var(--clay-canvas)] flex items-stretch">
+      <AmbientField />
       <div className="w-full flex flex-col lg:flex-row min-h-screen bg-[var(--clay-canvas)]">
         <IllustrationSide className="w-full lg:w-1/2" />
         <section

@@ -139,6 +139,7 @@ class Attendance(models.Model):
         PRESENT = 'PRESENT', 'Present'
         ABSENT = 'ABSENT', 'Absent'
         LATE = 'LATE', 'Late'
+        HALF_DAY = 'HALF_DAY', 'Half day'
         MEDICAL = 'MEDICAL', 'Medical'
 
     school_id = models.IntegerField(db_index=True)
@@ -165,6 +166,32 @@ class Attendance(models.Model):
 
     def __str__(self):
         return f"{self.student.username} | {self.date} | {self.status}"    
+
+
+class AttendanceNotification(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='attendance_notifications',
+    )
+    leave_request = models.ForeignKey(
+        'LeaveRequest',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='notifications',
+    )
+    title = models.CharField(max_length=120)
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['user', 'is_read', '-created_at'])]
+
+    def __str__(self):
+        return f"{self.user.username} | {self.title}"
 
 
 class StudentTemporaryPassword(models.Model):

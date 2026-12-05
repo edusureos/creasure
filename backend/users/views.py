@@ -31,6 +31,7 @@ from .export_utils import (
 )
 from .models import (
     Attendance,
+    AttendanceNotification,
     AttendancePolicy,
     LeaveRequest,
     Notice,
@@ -49,6 +50,7 @@ from .serializers import (
     AdminStudentListSerializer,
     AdminTeacherSerializer,
     AttendancePolicySerializer,
+    AttendanceNotificationSerializer,
     BulkMarkAttendanceSerializer,
     BulkSubjectAttendanceSerializer,
     CustomLoginSerializer,
@@ -740,6 +742,7 @@ class AttendanceReportsView(APIView):
             if section:
                 class_options[class_grade].add(section)
 
+        selected_student_id = request.query_params.get('student_id', '').strip()
         class_grade = request.query_params.get('class_grade', '').strip()
         section = request.query_params.get('section', '').strip()
         if class_grade and class_grade not in class_options:
@@ -750,6 +753,8 @@ class AttendanceReportsView(APIView):
             profiles = profiles.filter(class_grade=class_grade)
         if section:
             profiles = profiles.filter(section=section)
+        if selected_student_id:
+            profiles = profiles.filter(user__username=selected_student_id)
 
         search = request.query_params.get('search', '').strip()
         if search:
@@ -775,10 +780,11 @@ class AttendanceReportsView(APIView):
         for profile in profile_rows:
             student_records = attendance_by_student[profile.user_id]
             present = sum(record.status in (Attendance.Status.PRESENT, Attendance.Status.LATE) for record in student_records)
+            half_day = sum(record.status == Attendance.Status.HALF_DAY for record in student_records)
             absent = sum(record.status == Attendance.Status.ABSENT for record in student_records)
             medical = sum(record.status == Attendance.Status.MEDICAL for record in student_records)
             total_days = len(student_records)
-            exact_percentage = (present / total_days) * 100 if total_days else None
+            exact_percentage = ((present + half_day * 0.5) / total_days) * 100 if total_days else None
             percentage = round(exact_percentage, 1) if exact_percentage is not None else None
             if threshold is not None and (
                 exact_percentage is None
@@ -794,6 +800,7 @@ class AttendanceReportsView(APIView):
                 'section': profile.section,
                 'total_days': total_days,
                 'present_days': present,
+                'half_day_days': half_day,
                 'absent_days': absent,
                 'medical_days': medical,
                 'attendance_percentage': percentage,
@@ -808,23 +815,26 @@ class AttendanceReportsView(APIView):
                 'total_students': 0,
                 'total_days': 0,
                 'present': 0,
+                'half_day': 0,
                 'absent': 0,
                 'medical': 0,
             })
             group['total_students'] += 1
             group['total_days'] += student['total_days']
             group['present'] += student['present_days']
+            group['half_day'] += student['half_day_days']
             group['absent'] += student['absent_days']
             group['medical'] += student['medical_days']
         class_wise = list(class_totals.values())
         for group in class_wise:
             group['attendance_percentage'] = (
-                round((group['present'] / group['total_days']) * 100, 1) if group['total_days'] else None
+                round(((group['present'] + group['half_day'] * 0.5) / group['total_days']) * 100, 1)
+                if group['total_days'] else None
             )
 
         total_days = sum(student['total_days'] for student in students)
         total_present = sum(student['present_days'] for student in students)
-        selected_student_id = request.query_params.get('student_id', '').strip()
+        total_half_day = sum(student['half_day_days'] for student in students)
         selected_student = next(
             (student for student in students if student['student_id'] == selected_student_id),
             None,
@@ -837,6 +847,24 @@ class AttendanceReportsView(APIView):
             student_records = [
                 {'date': record.date.isoformat(), 'status': record.status, 'remarks': record.remarks}
                 for record in reversed(attendance_by_student[student_profile.user_id])
+            ]
+        subject_records = []
+        if selected_student:
+            subject_records = [
+                {
+                    'date': record.date.isoformat(),
+                    'subject': record.subject.name,
+                    'status': record.status,
+                    'remarks': record.remarks,
+                }
+                for record in SubjectAttendance.objects.select_related('subject')
+                .filter(
+                    school_id=school_id,
+                    student__username=selected_student_id,
+                    date__gte=start_date,
+                    date__lte=end_date,
+                )
+                .order_by('-date', 'subject__name')
             ]
 
         return Response({
@@ -855,14 +883,17 @@ class AttendanceReportsView(APIView):
                 'total_students': len(students),
                 'total_days': total_days,
                 'present': total_present,
+                'half_day': total_half_day,
                 'absent': sum(student['absent_days'] for student in students),
                 'medical': sum(student['medical_days'] for student in students),
-                'attendance_percentage': round((total_present / total_days) * 100, 1) if total_days else None,
+                'attendance_percentage': round(((total_present + total_half_day * 0.5) / total_days) * 100, 1)
+                if total_days else None,
             },
             'students': students,
             'class_wise': class_wise,
             'selected_student': selected_student,
             'student_records': student_records,
+            'subject_records': subject_records,
         }, status=status.HTTP_200_OK)
 
 
@@ -920,8 +951,14 @@ class StudentAttendanceSummaryView(APIView):
         late_days = qs.filter(status=Attendance.Status.LATE).count()
         absent_days = qs.filter(status=Attendance.Status.ABSENT).count()
         medical_days = qs.filter(status=Attendance.Status.MEDICAL).count()
+        half_day_days = qs.filter(status=Attendance.Status.HALF_DAY).count()
+        subject_records_qs = SubjectAttendance.objects.select_related('subject').filter(
+            student=target_user
+        )
+        if month and year:
+            subject_records_qs = subject_records_qs.filter(date__month=int(month), date__year=int(year))
 
-        effective_present = present_days + late_days
+        effective_present = present_days + late_days + half_day_days * 0.5
         percentage = round((effective_present / total_days) * 100, 1) if total_days > 0 else 0.0
 
         serializer = StudentAttendanceRecordSerializer(qs[:60], many=True)
@@ -933,8 +970,18 @@ class StudentAttendanceSummaryView(APIView):
                 "late_days": late_days,
                 "absent_days": absent_days,
                 "medical_days": medical_days,
+                "half_day_days": half_day_days,
                 "attendance_percentage": percentage,
                 "records": serializer.data,
+                "subject_records": [
+                    {
+                        "date": record.date.isoformat(),
+                        "subject": record.subject.name,
+                        "status": record.status,
+                        "remarks": record.remarks,
+                    }
+                    for record in subject_records_qs.order_by('-date', 'subject__name')
+                ],
             },
             status=status.HTTP_200_OK,
         )
@@ -1279,6 +1326,7 @@ class AdminAttendanceOverviewView(APIView):
             .annotate(
                 marked_count=Count("id"),
                 present_count=Count("id", filter=Q(status__in=[Attendance.Status.PRESENT, Attendance.Status.LATE])),
+                half_day_count=Count("id", filter=Q(status=Attendance.Status.HALF_DAY)),
                 absent_count=Count("id", filter=Q(status=Attendance.Status.ABSENT)),
                 medical_count=Count("id", filter=Q(status=Attendance.Status.MEDICAL)),
             )
@@ -1289,7 +1337,8 @@ class AdminAttendanceOverviewView(APIView):
         }
 
         class_status = []
-        total_present = total_absent = total_medical = total_active = 0
+        total_present = total_absent = total_medical = total_half_day = total_active = 0
+        total_marked = sum(row.get("marked_count", 0) for row in stats_map.values())
 
         for grp in class_groups:
             key = (grp["class_grade"], grp["section"])
@@ -1298,11 +1347,13 @@ class AdminAttendanceOverviewView(APIView):
             present = st.get("present_count", 0)
             absent = st.get("absent_count", 0)
             medical = st.get("medical_count", 0)
+            half_day = st.get("half_day_count", 0)
 
             total_active += grp["total_students"]
             total_present += present
             total_absent += absent
             total_medical += medical
+            total_half_day += half_day
 
             class_status.append({
                 "class_grade": grp["class_grade"],
@@ -1312,6 +1363,7 @@ class AdminAttendanceOverviewView(APIView):
                 "present": present,
                 "absent": absent,
                 "medical": medical,
+                "half_day": half_day,
                 "is_marked": marked > 0,
             })
 
@@ -1328,6 +1380,7 @@ class AdminAttendanceOverviewView(APIView):
             .annotate(
                 total_days=Count("id"),
                 present_days=Count("id", filter=Q(status__in=[Attendance.Status.PRESENT, Attendance.Status.LATE])),
+                half_day_days=Count("id", filter=Q(status=Attendance.Status.HALF_DAY)),
             )
         )
 
@@ -1335,7 +1388,7 @@ class AdminAttendanceOverviewView(APIView):
         for s in student_totals:
             if s["total_days"] == 0:
                 continue
-            pct = round((s["present_days"] / s["total_days"]) * 100, 1)
+            pct = round(((s["present_days"] + s["half_day_days"] * 0.5) / s["total_days"]) * 100, 1)
             if pct < threshold:
                 defaulters.append({
                     "student_id": s["student__username"],
@@ -1344,6 +1397,7 @@ class AdminAttendanceOverviewView(APIView):
                     "section": s["student__student_profile__section"],
                     "phone": s["student__student_profile__registered_phone"] or "",
                     "present_days": s["present_days"],
+                    "half_day_days": s["half_day_days"],
                     "total_days": s["total_days"],
                     "percentage": pct,
                 })
@@ -1356,9 +1410,17 @@ class AdminAttendanceOverviewView(APIView):
                 "threshold_percent": threshold,
                 "school_summary": {
                     "total_active_students": total_active,
+                    "attendance_records": total_marked,
                     "present": total_present,
                     "absent": total_absent,
                     "medical": total_medical,
+                    "half_day": total_half_day,
+                    "attendance_percentage": round(
+                        ((total_present + total_half_day * 0.5) / (
+                            total_present + total_absent + total_medical + total_half_day
+                        )) * 100,
+                        1,
+                    ) if total_present + total_absent + total_medical + total_half_day else None,
                 },
                 "class_wise_status": class_status,
                 "defaulters_below_threshold": defaulters,
@@ -1638,6 +1700,7 @@ def _build_analytics_payload(student_qs, subject_qs):
                 "label": rec.date.strftime("%b %Y"),
                 "total_days": 0,
                 "present_days": 0,
+                "half_day_days": 0,
                 "absent_days": 0,
                 "medical_days": 0,
             },
@@ -1645,6 +1708,8 @@ def _build_analytics_payload(student_qs, subject_qs):
         m_bucket["total_days"] += 1
         if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
             m_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.HALF_DAY:
+            m_bucket["half_day_days"] += 1
         elif rec.status == Attendance.Status.ABSENT:
             m_bucket["absent_days"] += 1
         elif rec.status == Attendance.Status.MEDICAL:
@@ -1663,6 +1728,7 @@ def _build_analytics_payload(student_qs, subject_qs):
                 "end_date": week_end.isoformat(),
                 "total_days": 0,
                 "present_days": 0,
+                "half_day_days": 0,
                 "absent_days": 0,
                 "medical_days": 0,
             },
@@ -1670,6 +1736,8 @@ def _build_analytics_payload(student_qs, subject_qs):
         w_bucket["total_days"] += 1
         if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
             w_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.HALF_DAY:
+            w_bucket["half_day_days"] += 1
         elif rec.status == Attendance.Status.ABSENT:
             w_bucket["absent_days"] += 1
         elif rec.status == Attendance.Status.MEDICAL:
@@ -1679,7 +1747,7 @@ def _build_analytics_payload(student_qs, subject_qs):
     for key in sorted(monthly_map.keys()):
         item = monthly_map[key]
         item["attendance_percentage"] = (
-            round((item["present_days"] / item["total_days"]) * 100, 1)
+            round(((item["present_days"] + item.get("half_day_days", 0) * 0.5) / item["total_days"]) * 100, 1)
             if item["total_days"]
             else None
         )
@@ -1689,7 +1757,7 @@ def _build_analytics_payload(student_qs, subject_qs):
     for key in sorted(weekly_map.keys()):
         item = weekly_map[key]
         item["attendance_percentage"] = (
-            round((item["present_days"] / item["total_days"]) * 100, 1)
+            round(((item["present_days"] + item.get("half_day_days", 0) * 0.5) / item["total_days"]) * 100, 1)
             if item["total_days"]
             else None
         )
@@ -1705,6 +1773,7 @@ def _build_analytics_payload(student_qs, subject_qs):
                 "code": rec.subject.code,
                 "total_classes": 0,
                 "present_days": 0,
+                "half_day_days": 0,
                 "absent_days": 0,
                 "medical_days": 0,
             },
@@ -1712,6 +1781,8 @@ def _build_analytics_payload(student_qs, subject_qs):
         s_bucket["total_classes"] += 1
         if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
             s_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.HALF_DAY:
+            s_bucket["half_day_days"] += 1
         elif rec.status == Attendance.Status.ABSENT:
             s_bucket["absent_days"] += 1
         elif rec.status == Attendance.Status.MEDICAL:
@@ -1720,7 +1791,7 @@ def _build_analytics_payload(student_qs, subject_qs):
     subject_wise = []
     for item in subject_map.values():
         item["attendance_percentage"] = (
-            round((item["present_days"] / item["total_classes"]) * 100, 1)
+            round(((item["present_days"] + item.get("half_day_days", 0) * 0.5) / item["total_classes"]) * 100, 1)
             if item["total_classes"]
             else None
         )
@@ -1969,7 +2040,7 @@ class LeaveRequestActionView(APIView):
                     att_remark = f"{att_remark}: {remarks}"[:255]
                 cur = leave.start_date
                 while cur <= leave.end_date:
-                    Attendance.objects.update_or_create(
+                    Attendance.objects.get_or_create(
                         student=leave.student,
                         date=cur,
                         defaults={
@@ -1981,7 +2052,49 @@ class LeaveRequestActionView(APIView):
                     )
                     cur += datetime.timedelta(days=1)
 
+            decision = "approved" if next_status == LeaveRequest.Status.APPROVED else "rejected"
+            message = (
+                f"Your {leave.leave_type.lower()} leave from {leave.start_date.isoformat()} "
+                f"to {leave.end_date.isoformat()} was {decision}."
+            )
+            if remarks:
+                message = f"{message} {remarks}"
+            AttendanceNotification.objects.create(
+                user=leave.student,
+                leave_request=leave,
+                title=f"Leave application {decision}",
+                message=message[:255],
+            )
+
         return Response(LeaveRequestSerializer(leave).data, status=status.HTTP_200_OK)
+
+
+class AttendanceNotificationListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role != User.Role.STUDENT:
+            return Response({"detail": "Only students can view attendance notifications."}, status=status.HTTP_403_FORBIDDEN)
+        queryset = AttendanceNotification.objects.filter(user=request.user)
+        return Response(
+            {
+                "unread_count": queryset.filter(is_read=False).count(),
+                "notifications": AttendanceNotificationSerializer(queryset[:50], many=True).data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceNotificationDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        if request.user.role != User.Role.STUDENT:
+            return Response({"detail": "Only students can update attendance notifications."}, status=status.HTTP_403_FORBIDDEN)
+        notification = get_object_or_404(AttendanceNotification, pk=pk, user=request.user)
+        notification.is_read = True
+        notification.save(update_fields=['is_read'])
+        return Response(AttendanceNotificationSerializer(notification).data, status=status.HTTP_200_OK)
 
 
 class SubjectListCreateView(APIView):

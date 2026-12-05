@@ -17,6 +17,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import CreaSureLogo from './CreaSureLogo';
+import AmbientField from './AmbientField';
 import ContactUs from './ContactUs';
 import ProgressReportGraph from './ProgressReportGraph';
 import EmptyState from './EmptyState';
@@ -248,7 +249,8 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
 
   return (
     <div className="creasure-portal min-h-screen w-full bg-slate-50/60 flex flex-col text-slate-800 antialiased font-sans relative selection:bg-pla-500/15 selection:text-pla-900">
-      <header className="w-full border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-30 px-3 sm:px-8 py-3 flex items-center justify-between">
+      <AmbientField />
+      <header className="w-full border-b border-slate-200/80 bg-white sticky top-0 z-30 px-3 sm:px-8 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-6">
           <CreaSureLogo size="sm" />
           <button
@@ -510,7 +512,7 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
 
       {(isDashboardOpen || isProfileOpen) && (
         <div
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-2xs z-40 transition-opacity"
+          className="fixed inset-0 bg-slate-900/30 z-40 transition-opacity"
           onClick={() => {
             setIsDashboardOpen(false);
             setIsProfileOpen(false);
@@ -646,7 +648,7 @@ export default function PortalPage({ onLogout, userId, profile = {}, role, token
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="creasure-modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+            className="creasure-modal-backdrop fixed inset-0 bg-slate-900/40"
             onClick={() => setActiveModal(null)}
           />
           <div

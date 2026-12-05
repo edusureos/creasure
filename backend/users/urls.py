@@ -32,6 +32,8 @@ from .views import (
     SubjectAttendanceView,
     AttendanceAnalyticsView,
     StudentAttendanceReportPDFView,
+    AttendanceNotificationListView,
+    AttendanceNotificationDetailView,
 )
 from .bulk_views import BulkStudentEnrollmentView
 
@@ -71,6 +73,8 @@ urlpatterns = [
     path("attendance/subjects/", SubjectListCreateView.as_view(), name="attendance-subjects"),
     path("attendance/subject/", SubjectAttendanceView.as_view(), name="attendance-subject-mark"),
     path("attendance/analytics/", AttendanceAnalyticsView.as_view(), name="attendance-analytics"),
+    path("attendance/notifications/", AttendanceNotificationListView.as_view(), name="attendance-notifications"),
+    path("attendance/notifications/<int:pk>/", AttendanceNotificationDetailView.as_view(), name="attendance-notification-detail"),
     path("attendance/report/pdf/", StudentAttendanceReportPDFView.as_view(), name="attendance-report-pdf"),
     path('admin/export/<str:entity>/<str:file_format>/', AdminDatabaseExportView.as_view(), name='admin-database-export',),
     path('admin/bulk-files/', AdminSyncedBulkFilesView.as_view(), name='admin-bulk-files'),

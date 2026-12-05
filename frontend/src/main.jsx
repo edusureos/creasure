@@ -31,7 +31,7 @@ async function mountApplication() {
 
     root.render(
       <StrictMode>
-        <ChristmasAtmosphere>
+        <ChristmasAtmosphere seasonal={false}>
           <App />
         </ChristmasAtmosphere>
       </StrictMode>,

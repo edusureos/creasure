@@ -12,6 +12,7 @@ import ExportMenu from './ExportMenu';
 import FeeManagementPage from './FeeManagementPage';
 import AttendanceManagementPage from './AttendanceManagementPage';
 import ContactUs from '../../CreaSure/ContactUs';
+import AmbientField from '../../CreaSure/AmbientField';
 const emptyRecords = Object.freeze([]);
 
 const navigation = [
@@ -605,6 +606,7 @@ function TeacherPage({ resource, query, onQuery, onAdd, onRetry, onRefresh, prev
 const attendanceStatuses = [
   { id: 'PRESENT', label: 'Present', color: 'present' },
   { id: 'LATE', label: 'Late', color: 'late' },
+  { id: 'HALF_DAY', label: 'Half day', color: 'half-day' },
   { id: 'ABSENT', label: 'Absent', color: 'absent' },
   { id: 'MEDICAL', label: 'Medical', color: 'medical' },
 ];
@@ -629,9 +631,10 @@ export function AdminAttendancePage({ token, stats, statsLoading, statsError, pr
   const markedCount = students.filter((student) => attendanceStatuses.some((status) => status.id === student.status)).length;
   const presentCount = students.filter((student) => student.status === 'PRESENT' || student.status === 'LATE').length;
   const lateCount = students.filter((student) => student.status === 'LATE').length;
+  const halfDayCount = students.filter((student) => student.status === 'HALF_DAY').length;
   const absentCount = students.filter((student) => student.status === 'ABSENT').length;
   const medicalCount = students.filter((student) => student.status === 'MEDICAL').length;
-  const presentPercentage = students.length ? Math.round((presentCount / students.length) * 100) : 0;
+  const presentPercentage = students.length ? Math.round(((presentCount + halfDayCount * 0.5) / students.length) * 100) : 0;
 
   async function loadRollCall() {
     if (!classGrade) {
@@ -778,11 +781,12 @@ export function AdminAttendancePage({ token, stats, statsLoading, statsError, pr
         <aside className="adm-card adm-attendance-summary">
           <div className="adm-card-heading"><div><h2>Attendance summary</h2><p>{date}</p></div></div>
           <div className="adm-attendance-ring" style={{ '--attendance-value': `${presentPercentage}%` }}>
-            <div><strong>{students.length ? `${presentPercentage}%` : '—'}</strong><span>Present</span></div>
+            <div><strong>{students.length ? `${presentPercentage}%` : '—'}</strong><span>Attendance</span></div>
           </div>
           <div className="adm-attendance-counts">
             <div className="status-present"><span>Present</span><strong>{students.length ? presentCount : '—'}</strong></div>
             <div className="status-late"><span>Late</span><strong>{students.length ? lateCount : '—'}</strong></div>
+            <div className="status-half-day"><span>Half day</span><strong>{students.length ? halfDayCount : '—'}</strong></div>
             <div className="status-absent"><span>Absent</span><strong>{students.length ? absentCount : '—'}</strong></div>
             <div className="status-medical"><span>Medical</span><strong>{students.length ? medicalCount : '—'}</strong></div>
           </div>
@@ -1135,6 +1139,7 @@ export default function AdminDashboard({ onLogout, previewMode = false }) {
   const current = pageCopy[active] || pageCopy.dashboard;
   return (
     <div className="adm-app">
+      <AmbientField />
       <aside className={`adm-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}>
         <div className="adm-sidebar-brand"><Brand compact={collapsed} /><IconButton className="adm-collapse-button" label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed((value) => !value)}><ChevronDown size={16} /></IconButton><IconButton className="adm-mobile-close" label="Close menu" onClick={() => setMobileOpen(false)}><X size={18} /></IconButton></div>
         <nav className="adm-navigation" aria-label="Admin navigation">{groups.map((group) => <div className="adm-nav-group" key={group}><span className="adm-nav-label">{group}</span>{navigation.filter((item) => item.group === group).map((item) => <button type="button" key={item.id} className={`adm-nav-item${active === item.id ? ' active' : ''}`} onClick={() => navTo(item.id)} aria-current={active === item.id ? 'page' : undefined} title={collapsed ? item.label : undefined}><item.icon size={18} /><span>{item.label}</span></button>)}</div>)}</nav>

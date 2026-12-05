@@ -48,7 +48,7 @@ body.company-site-page {
 }
 
 .christmas-login-scene,
-.christmas-login-scene > div,
+.christmas-login-scene > div:not(.ct-ambient-field),
 .christmas-login-scene > section {
   background-color: var(--palette-white) !important;
   background-image: none !important;
@@ -977,6 +977,153 @@ body.christmas-enabled .christmas-login-logo::after {
 
 .adm-app .adm-note-separator {
   background: var(--brand-light-blue-gray);
+}
+
+.creasure-portal,
+.adm-app,
+.christmas-login-scene {
+  --ct-cyan: var(--brand-gravel-grey-blue);
+  --ct-violet: var(--brand-cool-blue);
+  --ct-blue: var(--brand-steel-blue-grey);
+  position: relative;
+  isolation: isolate;
+}
+
+.creasure-portal,
+.adm-app {
+  background: #F7F9FA !important;
+}
+
+.creasure-portal > .ct-ambient-field,
+.adm-app > .ct-ambient-field,
+.christmas-login-scene > .ct-ambient-field {
+  z-index: 0;
+}
+
+.creasure-portal .ct-ambient-star,
+.adm-app .ct-ambient-star,
+.christmas-login-scene .ct-ambient-star {
+  width: calc(var(--size) * 1.4);
+  height: calc(var(--size) * 1.4);
+  opacity: 0.7;
+}
+
+.creasure-portal .ct-ambient-orb,
+.adm-app .ct-ambient-orb,
+.christmas-login-scene .ct-ambient-orb {
+  width: calc(var(--size) * 1.35);
+  height: calc(var(--size) * 1.35);
+  opacity: 0.18;
+}
+
+.creasure-portal > main,
+.adm-app > .adm-main,
+.christmas-login-scene > div:not(.ct-ambient-field) {
+  position: relative;
+  z-index: 1;
+}
+
+.creasure-portal main,
+.adm-main,
+.adm-content,
+.christmas-login-scene > div:not(.ct-ambient-field) {
+  background: transparent !important;
+}
+
+.creasure-portal > header {
+  background-color: #fff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.creasure-portal main :is(
+  [class*="bg-white"][class*="rounded-2xl"],
+  [class*="bg-white"][class*="rounded-3xl"],
+  [class*="bg-slate-50"][class*="rounded-2xl"],
+  [class*="bg-slate-50"][class*="rounded-3xl"]
+) {
+  border: 1px solid rgb(67 97 117 / 14%) !important;
+  border-radius: 12px !important;
+  background-color: #fff !important;
+  box-shadow: 0 1px 6px rgb(61 81 104 / 6%) !important;
+}
+
+.christmas-login-scene {
+  background-color: #F7F9FA !important;
+}
+
+.christmas-login-scene > div > section {
+  background-color: transparent !important;
+}
+
+.christmas-login-scene .creasure-login-brand-panel {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(116 146 185 / 20%), transparent 58%),
+    linear-gradient(140deg, var(--brand-stone-blue), var(--brand-steel-blue-grey)) !important;
+}
+
+.clay-login-card {
+  box-shadow: 0 12px 32px rgb(61 81 104 / 8%) !important;
+}
+
+.adm-app .adm-topbar {
+  border-bottom: 1px solid var(--brand-light-blue-grey) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.adm-app .adm-sidebar {
+  border-right: 1px solid var(--brand-light-blue-grey) !important;
+  box-shadow: none !important;
+}
+
+.adm-app .adm-sidebar-brand {
+  border-bottom: 1px solid var(--brand-light-blue-grey) !important;
+}
+
+.adm-app :is(.adm-card, .adm-metric-card, .adm-shortcut-card, .adm-modal, .adm-auth-card) {
+  border: 1px solid rgb(67 97 117 / 16%) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgb(61 81 104 / 7%) !important;
+}
+
+.adm-app :is(.adm-metric-card, .adm-shortcut-card):hover {
+  border-color: var(--brand-light-blue-grey) !important;
+  box-shadow: 0 4px 12px rgb(61 81 104 / 10%) !important;
+  transform: translateY(-1px);
+}
+
+.adm-app :is(.adm-metric-card, .adm-shortcut-card):nth-child(3n + 1),
+.adm-app :is(.adm-metric-card, .adm-shortcut-card):nth-child(3n + 2),
+.adm-app :is(.adm-metric-card, .adm-shortcut-card):nth-child(3n) {
+  background: #fff !important;
+}
+
+.creasure-portal [class*="backdrop-blur"],
+.adm-app :is(
+  .adm-modal-backdrop,
+  .fee-popup-backdrop,
+  .fee-types-btn,
+  [class*="backdrop-blur"]
+) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.creasure-portal .fee-upi-option {
+  background: #fff !important;
+}
+
+.adm-app .fee-types-btn,
+.adm-app .fee-types-btn:hover,
+.adm-app .fee-types-btn:active {
+  border-color: var(--brand-steel-blue-grey) !important;
+  background: var(--brand-holbein-blue-grey) !important;
+  box-shadow: none !important;
+  color: #fff !important;
 }
 
 .adm-app .adm-sidebar-footer {

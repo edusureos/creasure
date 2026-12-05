@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpenCheck, CalendarDays, CheckCircle2,
   ChevronRight, CircleAlert, ClipboardCheck, FileBarChart2, GraduationCap,
-  Filter, Search, Users, UserRoundCheck,
+  Filter, Search, Users, UserRoundCheck, Bell, Check, XCircle,
 } from 'lucide-react';
 import { adminEndpoints, adminRequest } from './adminApi';
+import AttendanceAnalytics from '../../CreaSure/AttendanceAnalytics';
 import ExportMenu from './ExportMenu';
 import './attendance-management.css';
 
@@ -48,14 +49,22 @@ const portals = [
     action: 'Explore faculty tools',
     icon: UserRoundCheck,
   },
+  {
+    id: 'leaves',
+    title: 'Leave Applications',
+    description: 'Review student leave requests and send private decisions to students.',
+    action: 'Review applications',
+    icon: CalendarDays,
+  },
 ];
 
-function FeatureCard({ title, description, action, icon: Icon, onClick }) {
+function FeatureCard({ title, description, action, icon: Icon, onClick, pendingCount = 0 }) {
   return (
     <button type="button" className="att-feature-card" onClick={onClick}>
       <span className="att-feature-icon"><Icon size={21} strokeWidth={1.8} /></span>
       <span className="att-feature-copy">
         <strong>{title}</strong>
+        {pendingCount > 0 && <span className="att-pending-badge"><Bell size={12} />{pendingCount} pending</span>}
         <small>{description}</small>
         <span>{action}<ArrowRight size={14} /></span>
       </span>
@@ -130,6 +139,15 @@ function Percent({ value }) {
   return value == null ? '—' : `${Number(value).toFixed(1)}%`;
 }
 
+function fetchSchoolAttendanceAnalytics(token, signal) {
+  return adminRequest(adminEndpoints.attendanceAnalytics, token, { signal }).then((result) => {
+    if (!Array.isArray(result?.monthly) || !Array.isArray(result?.weekly) || !Array.isArray(result?.subject_wise)) {
+      throw new Error('The server returned invalid school attendance analytics.');
+    }
+    return result;
+  });
+}
+
 export default function AttendanceManagementPage({
   token,
   stats,
@@ -140,6 +158,7 @@ export default function AttendanceManagementPage({
   portalOnly = '',
   onBackToDashboard,
 }) {
+  const [today] = useState(() => new Date());
   const [page, setPage] = useState(portalOnly || 'landing');
   const [portal, setPortal] = useState(portalOnly || 'student');
   const [returnPage, setReturnPage] = useState(portalOnly || 'student');
@@ -154,8 +173,31 @@ export default function AttendanceManagementPage({
   const [submissionData, setSubmissionData] = useState(null);
   const [submissionLoading, setSubmissionLoading] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
+  const [leaveRequests, setLeaveRequests] = useState([]);
+  const [leaveLoading, setLeaveLoading] = useState(true);
+  const [leaveError, setLeaveError] = useState('');
+  const [leaveFilter, setLeaveFilter] = useState('PENDING');
+  const [leaveRemarks, setLeaveRemarks] = useState({});
+  const [leaveActionId, setLeaveActionId] = useState(null);
+  const [leaveActionError, setLeaveActionError] = useState('');
+  const [studentAnalytics, setStudentAnalytics] = useState(null);
+  const [studentAnalyticsLoading, setStudentAnalyticsLoading] = useState(false);
+  const [studentAnalyticsError, setStudentAnalyticsError] = useState('');
+  const [historySubject, setHistorySubject] = useState('all');
+  const [historyStatus, setHistoryStatus] = useState('all');
+  const [historyDate, setHistoryDate] = useState('');
+  const [leaveReloadKey, setLeaveReloadKey] = useState(0);
+  const [overviewDate] = useState(() => initialFilters().endDate);
+  const [overviewData, setOverviewData] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(Boolean(token && !previewMode));
+  const [overviewError, setOverviewError] = useState('');
+  const [overviewReloadKey, setOverviewReloadKey] = useState(0);
+  const [schoolAnalytics, setSchoolAnalytics] = useState(null);
+  const [schoolAnalyticsLoading, setSchoolAnalyticsLoading] = useState(Boolean(token && !previewMode));
+  const [schoolAnalyticsError, setSchoolAnalyticsError] = useState('');
   const requestRef = useRef(null);
   const submissionRequestRef = useRef(null);
+  const analyticsRequestRef = useRef(null);
 
   const classOptions = data?.class_options || [];
   const selectedClass = classOptions.find((item) => item.class_grade === filters.classGrade);
@@ -164,7 +206,103 @@ export default function AttendanceManagementPage({
   useEffect(() => () => {
     requestRef.current?.abort();
     submissionRequestRef.current?.abort();
+    analyticsRequestRef.current?.abort();
   }, []);
+
+  useEffect(() => {
+    if (previewMode || !token) return undefined;
+    const controller = new AbortController();
+    adminRequest(adminEndpoints.attendanceLeaves, token, { signal: controller.signal })
+      .then((result) => {
+        if (!Array.isArray(result)) throw new Error('The server returned an invalid leave applications response.');
+        setLeaveRequests(result);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setLeaveRequests([]);
+          setLeaveError(requestError instanceof Error ? requestError.message : 'Leave applications could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLeaveLoading(false);
+      });
+    return () => controller.abort();
+  }, [token, previewMode, leaveReloadKey]);
+
+  useEffect(() => {
+    if (previewMode || !token) return undefined;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ date: overviewDate, threshold: '75' });
+    adminRequest(`${adminEndpoints.attendanceOverview}?${params}`, token, { signal: controller.signal })
+      .then((result) => {
+        if (!result?.school_summary || !Array.isArray(result?.defaulters_below_threshold)) {
+          throw new Error('The server returned an invalid school attendance overview.');
+        }
+        setOverviewData(result);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setOverviewData(null);
+          setOverviewError(requestError instanceof Error ? requestError.message : 'School attendance overview could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setOverviewLoading(false);
+      });
+    return () => controller.abort();
+  }, [token, previewMode, overviewDate, overviewReloadKey]);
+
+  useEffect(() => {
+    if (previewMode || !token) return undefined;
+    const controller = new AbortController();
+    fetchSchoolAttendanceAnalytics(token, controller.signal)
+      .then(setSchoolAnalytics)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setSchoolAnalyticsError(requestError instanceof Error ? requestError.message : 'School attendance analytics could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSchoolAnalyticsLoading(false);
+      });
+    return () => controller.abort();
+  }, [token, previewMode]);
+
+  useEffect(() => {
+    const studentId = data?.selected_student?.student_id;
+    if (!studentId || previewMode || !token) {
+      analyticsRequestRef.current?.abort();
+      return undefined;
+    }
+
+    analyticsRequestRef.current?.abort();
+    const controller = new AbortController();
+    analyticsRequestRef.current = controller;
+    const params = new URLSearchParams({
+      student_id: studentId,
+      start_date: applied.startDate,
+      end_date: applied.endDate,
+    });
+    adminRequest(`${adminEndpoints.attendanceAnalytics}?${params}`, token, { signal: controller.signal })
+      .then((result) => {
+        if (!Array.isArray(result?.monthly) || !Array.isArray(result?.weekly) || !Array.isArray(result?.subject_wise)) {
+          throw new Error('The server returned invalid student analytics.');
+        }
+        setStudentAnalytics(result);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setStudentAnalyticsError(requestError instanceof Error ? requestError.message : 'Student analytics could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (analyticsRequestRef.current === controller) {
+          analyticsRequestRef.current = null;
+          setStudentAnalyticsLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, [data?.selected_student?.student_id, applied.startDate, applied.endDate, token, previewMode]);
 
   function loadReport(targetPage, type, queryFilters) {
     if (previewMode || !token) return;
@@ -182,13 +320,18 @@ export default function AttendanceManagementPage({
     const controller = new AbortController();
     requestRef.current = controller;
     const reportFilter = targetPage === 'view' ? 'class' : type;
+    if (queryFilters.studentId) {
+      setStudentAnalytics(null);
+      setStudentAnalyticsLoading(true);
+      setStudentAnalyticsError('');
+    }
     const params = new URLSearchParams({
       report_type: reportFilter === 'special' ? 'summary' : reportFilter,
       start_date: queryFilters.startDate,
       end_date: queryFilters.endDate,
     });
-    if (reportFilter === 'class' && queryFilters.classGrade) params.set('class_grade', queryFilters.classGrade);
-    if (reportFilter === 'class' && queryFilters.section) params.set('section', queryFilters.section);
+    if (['class', 'student'].includes(reportFilter) && queryFilters.classGrade) params.set('class_grade', queryFilters.classGrade);
+    if (['class', 'student'].includes(reportFilter) && queryFilters.section) params.set('section', queryFilters.section);
     if (reportFilter === 'special' && queryFilters.comparison) {
       params.set('comparison', queryFilters.comparison);
       params.set('percentage', queryFilters.percentage);
@@ -257,9 +400,35 @@ export default function AttendanceManagementPage({
     { key: 'section', label: 'Section' },
     { key: 'total_days', label: 'Working days' },
     { key: 'present_days', label: 'Present' },
+    { key: 'half_day_days', label: 'Half day' },
     { key: 'absent_days', label: 'Absent' },
     { key: 'attendance_percentage', label: 'Attendance', render: (row) => <Percent value={row.attendance_percentage} /> },
   ], []);
+
+  async function reviewLeave(application, nextStatus) {
+    const remarks = (leaveRemarks[application.id] || '').trim();
+    if (nextStatus === 'REJECTED' && !remarks) {
+      setLeaveActionError('Add a short reason before rejecting this application.');
+      return;
+    }
+
+    setLeaveActionId(application.id);
+    setLeaveActionError('');
+    try {
+      await adminRequest(adminEndpoints.attendanceLeave(application.id), token, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: nextStatus, review_remarks: remarks }),
+      });
+      setLeaveRemarks((current) => ({ ...current, [application.id]: '' }));
+      setLeaveLoading(true);
+      setLeaveError('');
+      setLeaveReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setLeaveActionError(requestError instanceof Error ? requestError.message : 'The leave application could not be updated.');
+    } finally {
+      setLeaveActionId(null);
+    }
+  }
 
   function openPortal(portalId) {
     setPortal(portalId);
@@ -358,13 +527,45 @@ export default function AttendanceManagementPage({
   }
 
   function selectStudent(studentId) {
+    setHistorySubject('all');
+    setHistoryStatus('all');
+    setHistoryDate('');
     updateFilter('studentId', studentId);
     setApplied((current) => ({ ...current, studentId }));
     loadReport(page, reportType, { ...applied, studentId });
   }
 
+  function loadFullStudentHistory() {
+    const studentId = data?.selected_student?.student_id;
+    if (!studentId) return;
+    const todayValue = localDate(today);
+    const fullHistoryFilters = {
+      ...applied,
+      startDate: '1900-01-01',
+      endDate: todayValue,
+      studentId,
+    };
+    setFilters(fullHistoryFilters);
+    setApplied(fullHistoryFilters);
+    setHistoryDate('');
+    loadReport('reports', 'student', fullHistoryFilters);
+  }
+
   const activeReportType = page === 'view' ? 'class' : reportType;
   const isFeaturePage = ['student', 'faculty'].includes(page);
+  const pendingLeaveCount = leaveRequests.filter((application) => application.status === 'PENDING').length;
+  const visibleLeaveRequests = leaveRequests.filter((application) => (
+    leaveFilter === 'ALL' || application.status === leaveFilter
+  ));
+  const selectedHistorySubjects = [...new Set((data?.subject_records || []).map((record) => record.subject))].sort();
+  const selectedHistoryRecords = [
+    ...(data?.student_records || []).map((record) => ({ ...record, subject: 'Daily attendance', key: `daily-${record.date}` })),
+    ...(data?.subject_records || []).map((record, index) => ({ ...record, key: `subject-${record.date}-${record.subject}-${index}` })),
+  ]
+    .filter((record) => historySubject === 'all' || record.subject === historySubject)
+    .filter((record) => historyStatus === 'all' || record.status === historyStatus)
+    .filter((record) => !historyDate || record.date === historyDate)
+    .sort((left, right) => right.date.localeCompare(left.date) || left.subject.localeCompare(right.subject));
   const submissionRows = submissionData?.class_wise_status || [];
   const submittedCount = submissionRows.filter((item) => item.is_marked).length;
   const missingCount = submissionRows.length - submittedCount;
@@ -386,8 +587,64 @@ export default function AttendanceManagementPage({
           <div className="att-module-heading">
             <div><h1>Attendance Management</h1><p>Choose a portal to manage attendance records and reports.</p></div>
           </div>
+          {!previewMode && (
+            <section className="att-school-overview" aria-label="School-wide attendance overview">
+              <div className="att-school-overview-heading">
+                <div><h2>School attendance overview</h2><p>Live totals for {overviewData?.date || overviewDate}; low attendance uses the 75% benchmark.</p></div>
+                <button
+                  type="button"
+                  className="att-secondary-button"
+                  onClick={() => {
+                    setOverviewLoading(true);
+                    setOverviewError('');
+                    setOverviewReloadKey((key) => key + 1);
+                  }}
+                  disabled={overviewLoading}
+                >
+                  {overviewLoading ? 'Updating…' : 'Refresh'}
+                </button>
+              </div>
+              {overviewError ? (
+                <div className="att-error-panel" role="alert">
+                  <CircleAlert size={18} />
+                  <div><strong>Unable to load school attendance</strong><p>{overviewError}</p></div>
+                </div>
+              ) : (
+                <div className="att-metrics-grid att-school-overview-grid">
+                  <MetricCard label="Registered students" value={overviewLoading ? '…' : overviewData?.school_summary.total_active_students ?? '—'} />
+                  <MetricCard label="Attendance records today" value={overviewLoading ? '…' : overviewData?.school_summary.attendance_records ?? '—'} />
+                  <MetricCard label="Present today" value={overviewLoading ? '…' : overviewData?.school_summary.present ?? '—'} />
+                  <MetricCard label="Absent today" value={overviewLoading ? '…' : overviewData?.school_summary.absent ?? '—'} />
+                  <MetricCard label="Half days today" value={overviewLoading ? '…' : overviewData?.school_summary.half_day ?? '—'} />
+                  <MetricCard label="Attendance today" value={overviewLoading ? '…' : <Percent value={overviewData?.school_summary.attendance_percentage} />} />
+                  <MetricCard label="Below 75%" value={overviewLoading ? '…' : overviewData?.defaulters_below_threshold.length ?? '—'} note="All recorded days" />
+                  <MetricCard label="Pending leave" value={leaveLoading ? '…' : pendingLeaveCount} note="Open Leave Applications" />
+                </div>
+              )}
+              <AttendanceAnalytics
+                analytics={schoolAnalytics}
+                loading={schoolAnalyticsLoading}
+                error={schoolAnalyticsError}
+                onRetry={() => {
+                  setSchoolAnalyticsLoading(true);
+                  setSchoolAnalyticsError('');
+                  fetchSchoolAttendanceAnalytics(token)
+                    .then(setSchoolAnalytics)
+                    .catch((requestError) => setSchoolAnalyticsError(requestError instanceof Error ? requestError.message : 'School attendance analytics could not be loaded.'))
+                    .finally(() => setSchoolAnalyticsLoading(false));
+                }}
+              />
+            </section>
+          )}
           <div className="att-portal-grid">
-            {portals.map((item) => <FeatureCard key={item.id} {...item} onClick={() => openPortal(item.id)} />)}
+            {portals.map((item) => (
+              <FeatureCard
+                key={item.id}
+                {...item}
+                pendingCount={item.id === 'leaves' ? pendingLeaveCount : 0}
+                onClick={() => openPortal(item.id)}
+              />
+            ))}
           </div>
         </>
       )}
@@ -416,6 +673,128 @@ export default function AttendanceManagementPage({
               </>
             )}
           </div>
+        </>
+      )}
+
+      {page === 'leaves' && (
+        <>
+          <PageHeading
+            title="Leave applications"
+            description="Review student requests. Decisions are sent privately to the student."
+            onBack={backToPortals}
+            backLabel={portalOnly ? 'Dashboard' : 'Attendance Management'}
+          />
+          <div className="att-leave-summary">
+            <div><Bell size={17} /><strong>{pendingLeaveCount}</strong><span>pending review</span></div>
+            <button
+              type="button"
+              className="att-secondary-button"
+              onClick={() => {
+                setLeaveLoading(true);
+                setLeaveError('');
+                setLeaveReloadKey((key) => key + 1);
+              }}
+            >
+              Refresh applications
+            </button>
+          </div>
+          <div className="att-report-tabs att-leave-tabs" role="tablist" aria-label="Leave application status">
+            {[
+              ['PENDING', 'Pending'],
+              ['APPROVED', 'Approved'],
+              ['REJECTED', 'Rejected'],
+              ['ALL', 'All applications'],
+            ].map(([statusValue, label]) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={leaveFilter === statusValue}
+                className={leaveFilter === statusValue ? 'is-active' : ''}
+                key={statusValue}
+                onClick={() => setLeaveFilter(statusValue)}
+              >
+                {label}
+                {statusValue === 'PENDING' && pendingLeaveCount > 0 && <span className="att-tab-count">{pendingLeaveCount}</span>}
+              </button>
+            ))}
+          </div>
+          {leaveActionError && <p className="att-leave-error" role="alert">{leaveActionError}</p>}
+          {previewMode || !token ? (
+            <EmptyPanel title="Sign in to review leave applications.">Leave information is private to the authenticated school and is not shown in preview mode.</EmptyPanel>
+          ) : leaveError ? (
+            <div className="att-error-panel" role="alert">
+              <CircleAlert size={18} />
+              <div><strong>Unable to load leave applications</strong><p>{leaveError}</p></div>
+              <button
+                type="button"
+                className="att-secondary-button"
+                onClick={() => {
+                  setLeaveLoading(true);
+                  setLeaveError('');
+                  setLeaveReloadKey((key) => key + 1);
+                }}
+              >Try again</button>
+            </div>
+          ) : leaveLoading ? (
+            <div className="att-loading-panel" role="status"><span className="att-spinner" />Loading leave applications…</div>
+          ) : visibleLeaveRequests.length ? (
+            <div className="att-leave-list">
+              {visibleLeaveRequests.map((application) => (
+                <article className="att-leave-card" key={application.id}>
+                  <div className="att-leave-card-heading">
+                    <div>
+                      <h2>{application.student_name} <span>· {application.student_id}</span></h2>
+                      <p>Class {application.class_grade || '—'}{application.section ? ` · Section ${application.section}` : ''} · Applied {new Date(application.created_at).toLocaleDateString()}</p>
+                    </div>
+                    <span className={`att-leave-status status-${application.status.toLowerCase()}`}>{application.status === 'PENDING' ? 'Pending approval' : application.status[0] + application.status.slice(1).toLowerCase()}</span>
+                  </div>
+                  <div className="att-leave-detail-grid">
+                    <div><span>Leave dates</span><strong>{application.start_date} – {application.end_date}</strong></div>
+                    <div><span>Duration</span><strong>{application.total_days} {application.total_days === 1 ? 'day' : 'days'}</strong></div>
+                    <div><span>Reason type</span><strong>{application.leave_type === 'MEDICAL' ? 'Medical' : application.leave_type === 'FAMILY' ? 'Family emergency' : application.leave_type === 'PERSONAL' ? 'Personal' : 'Other'}</strong></div>
+                    <div className="att-leave-reason"><span>Details</span><strong>{application.reason}</strong></div>
+                  </div>
+                  {application.review_remarks && <p className="att-leave-review-note">Previous response: {application.review_remarks}</p>}
+                  {application.status === 'PENDING' && (
+                    <>
+                      <label className="att-leave-response">
+                        <span>Administrator response {leaveRemarks[application.id]?.trim() ? '' : '(required to reject)'}</span>
+                        <textarea
+                          rows="2"
+                          maxLength="255"
+                          value={leaveRemarks[application.id] || ''}
+                          onChange={(event) => setLeaveRemarks((current) => ({ ...current, [application.id]: event.target.value }))}
+                          placeholder="Add a response or rejection reason."
+                        />
+                      </label>
+                      <div className="att-leave-actions">
+                        <button
+                          type="button"
+                          className="att-reject-button"
+                          onClick={() => reviewLeave(application, 'REJECTED')}
+                          disabled={leaveActionId === application.id}
+                        >
+                          <XCircle size={15} />{leaveActionId === application.id ? 'Saving…' : 'Reject'}
+                        </button>
+                        <button
+                          type="button"
+                          className="att-approve-button"
+                          onClick={() => reviewLeave(application, 'APPROVED')}
+                          disabled={leaveActionId === application.id}
+                        >
+                          <Check size={15} />{leaveActionId === application.id ? 'Saving…' : 'Approve'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <EmptyPanel title={`No ${leaveFilter === 'ALL' ? '' : `${leaveFilter.toLowerCase()} `}leave applications.`}>
+              {leaveFilter === 'PENDING' ? 'New student requests will appear here for review.' : 'No applications match this status.'}
+            </EmptyPanel>
+          )}
         </>
       )}
 
@@ -460,7 +839,7 @@ export default function AttendanceManagementPage({
             <div className="att-filter-grid">
               <label><span>Start date</span><input type="date" value={filters.startDate} onChange={(event) => updateFilter('startDate', event.target.value)} required /></label>
               <label><span>End date</span><input type="date" value={filters.endDate} onChange={(event) => updateFilter('endDate', event.target.value)} required /></label>
-              {(activeReportType === 'class' || page === 'view') && (
+              {(['class', 'student'].includes(activeReportType) || page === 'view') && (
                 <>
                   <label><span>Class</span>
                     <select value={filters.classGrade} onChange={(event) => setFilters((current) => ({ ...current, classGrade: event.target.value, section: '' }))} disabled={loading && !data}>
@@ -508,6 +887,15 @@ export default function AttendanceManagementPage({
           ) : data ? (
             <div className="att-results">
               <div className="att-results-heading"><div><h2>{page === 'view' ? 'Class attendance records' : reportTabs.find((item) => item.id === activeReportType)?.label + ' report'}</h2><p>{data.filters.start_date} – {data.filters.end_date}{data.filters.class_grade ? ` · Class ${data.filters.class_grade}` : ' · All classes'}{data.filters.section ? ` · Section ${data.filters.section}` : ''}</p></div><span className="att-live-badge"><CheckCircle2 size={14} />Live records</span></div>
+              <div className="att-metrics-grid" aria-label="Attendance summary">
+                <MetricCard label="Students in scope" value={data.summary.total_students} />
+                <MetricCard label="Attendance entries" value={data.summary.total_days} note="Daily records in selected dates" />
+                <MetricCard label="Overall attendance" value={<Percent value={data.summary.attendance_percentage} />} />
+                <MetricCard label="Present days" value={data.summary.present} />
+                <MetricCard label="Absent days" value={data.summary.absent} />
+                <MetricCard label="Below 75% in report" value={data.students.filter((student) => student.attendance_percentage != null && student.attendance_percentage < 75).length} />
+                <MetricCard label="Pending leave" value={pendingLeaveCount} note="Review in Leave Applications" />
+              </div>
 
               {activeReportType === 'student' && (
                 <>
@@ -520,7 +908,7 @@ export default function AttendanceManagementPage({
                         { key: 'present_days', label: 'Present' },
                         { key: 'absent_days', label: 'Absent' },
                         { key: 'attendance_percentage', label: 'Attendance', render: (row) => <Percent value={row.attendance_percentage} /> },
-                        { key: 'open', label: 'History', render: (row) => <button type="button" className="att-table-link" onClick={() => selectStudent(row.student_id)}>{applied.studentId === row.student_id ? 'Selected' : 'View history'}</button> },
+                        { key: 'open', label: 'Profile', render: (row) => <button type="button" className="att-table-link" onClick={() => selectStudent(row.student_id)}>{applied.studentId === row.student_id ? 'Selected' : 'Open profile'}</button> },
                       ]}
                       rows={data.students.map((row) => ({ ...row, key: row.student_id }))}
                       emptyMessage="Try another student name or ID, or adjust the class and date filters."
@@ -530,14 +918,65 @@ export default function AttendanceManagementPage({
                   {data.selected_student && (
                     <section className="att-result-card">
                       <div className="att-results-heading"><div><h3>{data.selected_student.name} · {data.selected_student.student_id}</h3><p>{data.selected_student.class_grade || 'Class not set'}{data.selected_student.section ? ` · Section ${data.selected_student.section}` : ''} · {data.selected_student.total_days} recorded days · <Percent value={data.selected_student.attendance_percentage} /></p></div></div>
+                      <div className="att-metrics-grid att-student-profile-metrics">
+                        <MetricCard label="Attendance" value={<Percent value={data.selected_student.attendance_percentage} />} note="Half days count as 0.5" />
+                        <MetricCard label="Present days" value={data.selected_student.present_days} />
+                        <MetricCard label="Half days" value={data.selected_student.half_day_days} />
+                        <MetricCard label="Absent days" value={data.selected_student.absent_days} />
+                      </div>
+                      <AttendanceAnalytics
+                        key={data.selected_student.student_id}
+                        analytics={studentAnalytics}
+                        loading={studentAnalyticsLoading}
+                        error={studentAnalyticsError}
+                        onRetry={() => {
+                          const studentId = data.selected_student.student_id;
+                          const params = new URLSearchParams({
+                            student_id: studentId,
+                            start_date: applied.startDate,
+                            end_date: applied.endDate,
+                          });
+                          setStudentAnalyticsLoading(true);
+                          setStudentAnalyticsError('');
+                          adminRequest(`${adminEndpoints.attendanceAnalytics}?${params}`, token)
+                            .then(setStudentAnalytics)
+                            .catch((requestError) => setStudentAnalyticsError(requestError.message))
+                            .finally(() => setStudentAnalyticsLoading(false));
+                        }}
+                      />
+                      <div className="att-history-controls">
+                        <h3>Individual attendance history</h3>
+                        <button type="button" className="att-secondary-button att-history-full-button" onClick={loadFullStudentHistory}>
+                          View full history
+                        </button>
+                        <label><span>Subject</span>
+                          <select value={historySubject} onChange={(event) => setHistorySubject(event.target.value)}>
+                            <option value="all">All subjects</option>
+                            <option value="Daily attendance">Daily attendance</option>
+                            {selectedHistorySubjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
+                          </select>
+                        </label>
+                        <label><span>Status</span>
+                          <select value={historyStatus} onChange={(event) => setHistoryStatus(event.target.value)}>
+                            <option value="all">All statuses</option>
+                            <option value="PRESENT">Present</option>
+                            <option value="LATE">Late</option>
+                            <option value="ABSENT">Absent</option>
+                            <option value="HALF_DAY">Half day</option>
+                            <option value="MEDICAL">Medical leave</option>
+                          </select>
+                        </label>
+                        <label><span>Date</span><input type="date" value={historyDate} onChange={(event) => setHistoryDate(event.target.value)} /></label>
+                      </div>
                       <AttendanceTable
                         columns={[
                           { key: 'date', label: 'Date' },
+                          { key: 'subject', label: 'Subject' },
                           { key: 'status', label: 'Status' },
                           { key: 'remarks', label: 'Remarks' },
                         ]}
-                        rows={data.student_records.map((record, index) => ({ ...record, key: `${record.date}-${index}` }))}
-                        emptyMessage="No attendance records were recorded for this student in the selected date range."
+                        rows={selectedHistoryRecords}
+                        emptyMessage="No attendance records match these individual history filters for this student and date range."
                         exportTitle="Student attendance history"
                       />
                     </section>

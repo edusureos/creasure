@@ -10,7 +10,7 @@ from openpyxl import Workbook
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Attendance, Notice, StudentProfile, TeacherProfile
+from .models import Attendance, AttendanceNotification, LeaveRequest, Notice, StudentProfile, TeacherProfile
 from .serializers import NoticeSerializer
 
 
@@ -387,6 +387,13 @@ class AttendanceReportsTests(APITestCase):
                 'status': Attendance.Status.PRESENT,
             }],
         }, format='json')
+        half_day_response = self.client.post('/api/users/attendance/class/', {
+            'date': '2026-11-03',
+            'records': [{
+                'student_id': self.present_student.username,
+                'status': Attendance.Status.HALF_DAY,
+            }],
+        }, format='json')
         summary_response = self.client.get('/api/users/attendance/summary/', {
             'student_id': self.other_class_student.username,
         })
@@ -396,7 +403,18 @@ class AttendanceReportsTests(APITestCase):
         self.assertEqual(assigned_response.data['total_students'], 2)
         self.assertEqual(view_response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(mark_response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(half_day_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            Attendance.objects.get(student=self.present_student, date='2026-11-03').status,
+            Attendance.Status.HALF_DAY,
+        )
         self.assertEqual(summary_response.status_code, status.HTTP_404_NOT_FOUND)
+
+        self.client.force_authenticate(user=self.admin)
+        overview = self.client.get('/api/users/attendance/overview/', {'date': '2026-11-03'})
+        self.assertEqual(overview.data['school_summary']['attendance_records'], 1)
+        self.assertEqual(overview.data['school_summary']['half_day'], 1)
+        self.assertEqual(overview.data['school_summary']['attendance_percentage'], 50.0)
 
     def test_invalid_date_ranges_and_percentages_are_rejected(self):
         reversed_range = self.client.get(self.endpoint, {
@@ -558,6 +576,11 @@ class AttendanceStreakLeaveAnalyticsTests(APITestCase):
         self.assertEqual(created.status_code, status.HTTP_201_CREATED)
         leave_id = created.data['id']
         self.assertEqual(created.data['total_days'], 2)
+        self.assertFalse(Attendance.objects.filter(
+            student=self.student,
+            date__gte='2026-12-07',
+            date__lte='2026-12-08',
+        ).exists())
 
         # Overlapping leave rejected
         overlap = self.client.post('/api/users/attendance/leaves/', {
@@ -580,6 +603,112 @@ class AttendanceStreakLeaveAnalyticsTests(APITestCase):
             Attendance.objects.filter(student=self.student, status=Attendance.Status.MEDICAL).count(),
             2,
         )
+        notification = AttendanceNotification.objects.get(user=self.student)
+        self.assertIn('approved', notification.message)
+        self.assertIn('Get well soon', notification.message)
+
+    def test_half_day_is_weighted_and_subject_history_is_available_to_student(self):
+        from .models import SubjectAttendance
+
+        day = self.datetime.date(2026, 11, 10)
+        Attendance.objects.create(
+            school_id=101, student=self.student, date=day, status=Attendance.Status.PRESENT,
+        )
+        Attendance.objects.create(
+            school_id=101, student=self.student, date=day + self.datetime.timedelta(days=1),
+            status=Attendance.Status.HALF_DAY,
+        )
+        SubjectAttendance.objects.create(
+            school_id=101, student=self.student, subject=self.subject, date=day,
+            status=Attendance.Status.HALF_DAY,
+        )
+
+        self.client.force_authenticate(user=self.student)
+        summary = self.client.get('/api/users/attendance/summary/', {
+            'month': '11', 'year': '2026',
+        })
+        analytics = self.client.get('/api/users/attendance/analytics/')
+
+        self.assertEqual(summary.status_code, status.HTTP_200_OK)
+        self.assertEqual(summary.data['attendance_percentage'], 75.0)
+        self.assertEqual(summary.data['half_day_days'], 1)
+        self.assertEqual(summary.data['subject_records'][0]['subject'], 'Mathematics')
+        self.assertEqual(analytics.data['monthly'][0]['attendance_percentage'], 75.0)
+        self.assertEqual(analytics.data['subject_wise'][0]['attendance_percentage'], 50.0)
+
+    def test_leave_decision_notifications_are_private_and_can_be_marked_read(self):
+        leave = LeaveRequest.objects.create(
+            school_id=101,
+            student=self.student,
+            start_date='2026-12-07',
+            end_date='2026-12-08',
+            leave_type=LeaveRequest.LeaveType.PERSONAL,
+            reason='Family emergency',
+        )
+        self.client.force_authenticate(user=self.admin)
+        rejected = self.client.patch(
+            f'/api/users/attendance/leaves/{leave.pk}/',
+            {'status': 'REJECTED', 'review_remarks': 'Please contact the office.'},
+            format='json',
+        )
+        self.assertEqual(rejected.status_code, status.HTTP_200_OK)
+
+        self.client.force_authenticate(user=self.student)
+        notifications = self.client.get('/api/users/attendance/notifications/')
+        self.assertEqual(notifications.status_code, status.HTTP_200_OK)
+        self.assertEqual(notifications.data['unread_count'], 1)
+        self.assertIn('Please contact the office.', notifications.data['notifications'][0]['message'])
+        notification_id = notifications.data['notifications'][0]['id']
+
+        self.client.force_authenticate(user=self.other_school_student)
+        private_detail = self.client.patch(
+            f'/api/users/attendance/notifications/{notification_id}/',
+            {},
+            format='json',
+        )
+        self.assertEqual(private_detail.status_code, status.HTTP_404_NOT_FOUND)
+
+        self.client.force_authenticate(user=self.student)
+        marked_read = self.client.patch(
+            f'/api/users/attendance/notifications/{notification_id}/',
+            {},
+            format='json',
+        )
+        self.assertEqual(marked_read.status_code, status.HTTP_200_OK)
+        self.assertTrue(marked_read.data['is_read'])
+
+    def test_approved_leave_does_not_overwrite_existing_attendance(self):
+        leave = LeaveRequest.objects.create(
+            school_id=101,
+            student=self.student,
+            start_date='2026-12-07',
+            end_date='2026-12-08',
+            leave_type=LeaveRequest.LeaveType.MEDICAL,
+            reason='Medical appointment',
+        )
+        Attendance.objects.create(
+            school_id=101,
+            student=self.student,
+            date='2026-12-07',
+            status=Attendance.Status.PRESENT,
+        )
+
+        self.client.force_authenticate(user=self.teacher)
+        response = self.client.patch(
+            f'/api/users/attendance/leaves/{leave.pk}/',
+            {'status': 'APPROVED'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            Attendance.objects.get(student=self.student, date='2026-12-07').status,
+            Attendance.Status.PRESENT,
+        )
+        self.assertEqual(
+            Attendance.objects.get(student=self.student, date='2026-12-08').status,
+            Attendance.Status.MEDICAL,
+        )
 
     def test_subject_analytics_and_pdf_report(self):
         d = self.datetime.date
@@ -589,7 +718,7 @@ class AttendanceStreakLeaveAnalyticsTests(APITestCase):
         mark_subj = self.client.post('/api/users/attendance/subject/', {
             'subject_id': self.subject.id,
             'date': '2026-11-10',
-            'records': [{'student_id': self.student.username, 'status': 'PRESENT'}],
+            'records': [{'student_id': self.student.username, 'status': 'HALF_DAY'}],
         }, format='json')
         self.assertEqual(mark_subj.status_code, status.HTTP_200_OK)
 
@@ -599,6 +728,7 @@ class AttendanceStreakLeaveAnalyticsTests(APITestCase):
         self.assertEqual(len(analytics.data['monthly']), 1)
         self.assertEqual(len(analytics.data['weekly']), 1)
         self.assertEqual(analytics.data['subject_wise'][0]['subject_name'], 'Mathematics')
+        self.assertEqual(analytics.data['subject_wise'][0]['attendance_percentage'], 50.0)
 
         pdf_res = self.client.get('/api/users/attendance/report/pdf/')
         self.assertEqual(pdf_res.status_code, status.HTTP_200_OK)

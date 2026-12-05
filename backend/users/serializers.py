@@ -12,6 +12,7 @@ from .models import (
     TeacherProfile,
     Notice,
     Attendance,
+    AttendanceNotification,
     AttendancePolicy,
     SchoolHoliday,
     LeaveRequest,
@@ -508,6 +509,13 @@ class LeaveReviewSerializer(serializers.Serializer):
         ]
     )
     review_remarks = serializers.CharField(required=False, allow_blank=True, max_length=255, default='')
+
+
+class AttendanceNotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AttendanceNotification
+        fields = ['id', 'leave_request', 'title', 'message', 'is_read', 'created_at']
+        read_only_fields = fields
 
 
 class SubjectSerializer(serializers.ModelSerializer):

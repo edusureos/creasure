@@ -12,31 +12,52 @@ function parseRecordDate(value) {
 
 function getErrorMessage(payload, statusCode) {
   if (typeof payload?.detail === 'string') return payload.detail;
+  if (payload && typeof payload === 'object') {
+    const messages = Object.entries(payload).map(([field, value]) => {
+      const details = Array.isArray(value) ? value.join(' ') : String(value);
+      return `${field}: ${details}`;
+    }).filter(Boolean);
+    if (messages.length) return messages.join(' ');
+  }
   return `Attendance records could not be loaded (HTTP ${statusCode}).`;
 }
 
-export async function fetchAttendance(monthDate, signal) {
+function getToken() {
   const token = window.localStorage.getItem('accessToken');
   if (!token) throw new Error('Your sign-in session is missing. Please sign in again.');
+  return token;
+}
 
+async function attendanceRequest(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${getToken()}`,
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers,
+    },
+  });
+  let payload;
+  try {
+    payload = response.status === 204 ? null : await response.json();
+  } catch {
+    throw new Error(`Attendance request could not be read (HTTP ${response.status}).`);
+  }
+  if (!response.ok) {
+    const message = getErrorMessage(payload, response.status);
+    throw new Error(message);
+  }
+  return payload;
+}
+
+export async function fetchAttendance(monthDate, signal) {
   const params = monthDate
     ? `?${new URLSearchParams({
       month: String(monthDate.getMonth() + 1),
       year: String(monthDate.getFullYear()),
     })}`
     : '';
-  const response = await fetch(`/api/users/attendance/summary/${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    signal,
-  });
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error(`Attendance records could not be read (HTTP ${response.status}).`);
-  }
-  if (!response.ok) throw new Error(getErrorMessage(payload, response.status));
+  const payload = await attendanceRequest(`/api/users/attendance/summary/${params}`, { signal });
   if (!Array.isArray(payload?.records)) throw new Error('The attendance response has an invalid format.');
   if (!Number.isInteger(payload.total_days) || payload.total_days < 0) {
     throw new Error('The attendance response has an invalid working-day total.');
@@ -49,7 +70,74 @@ export async function fetchAttendance(monthDate, signal) {
     return { ...record, parsedDate: parseRecordDate(record.date) };
   });
 
-  return { records, totalDays: Number(payload.total_days) };
+  if (!Array.isArray(payload.subject_records)) {
+    throw new Error('The attendance response has an invalid subject history.');
+  }
+
+  return {
+    records,
+    totalDays: payload.total_days,
+    presentDays: payload.present_days ?? 0,
+    lateDays: payload.late_days ?? 0,
+    halfDayDays: payload.half_day_days ?? 0,
+    absentDays: payload.absent_days ?? 0,
+    medicalDays: payload.medical_days ?? 0,
+    attendancePercentage: payload.attendance_percentage ?? 0,
+    subjectRecords: payload.subject_records.map((record) => ({
+      ...record,
+      parsedDate: parseRecordDate(record.date),
+    })),
+  };
+}
+
+export async function fetchAttendanceAnalytics(studentId, signal) {
+  const params = new URLSearchParams();
+  if (studentId) params.set('student_id', studentId);
+  const query = params.toString();
+  const payload = await attendanceRequest(
+    `/api/users/attendance/analytics/${query ? `?${query}` : ''}`,
+    { signal },
+  );
+  if (!Array.isArray(payload?.monthly) || !Array.isArray(payload?.weekly) || !Array.isArray(payload?.subject_wise)) {
+    throw new Error('The attendance analytics response has an invalid format.');
+  }
+  return payload;
+}
+
+export async function fetchLeaveRequests(statusFilter = '', signal) {
+  const params = new URLSearchParams();
+  if (statusFilter) params.set('status', statusFilter);
+  const query = params.toString();
+  const payload = await attendanceRequest(
+    `/api/users/attendance/leaves/${query ? `?${query}` : ''}`,
+    { signal },
+  );
+  if (!Array.isArray(payload)) throw new Error('The leave applications response has an invalid format.');
+  return payload;
+}
+
+export async function submitLeaveApplication(application, signal) {
+  return attendanceRequest('/api/users/attendance/leaves/', {
+    method: 'POST',
+    body: JSON.stringify(application),
+    signal,
+  });
+}
+
+export async function fetchAttendanceNotifications(signal) {
+  const payload = await attendanceRequest('/api/users/attendance/notifications/', { signal });
+  if (!Array.isArray(payload?.notifications) || !Number.isInteger(payload?.unread_count)) {
+    throw new Error('The attendance notifications response has an invalid format.');
+  }
+  return payload;
+}
+
+export async function markAttendanceNotificationRead(notificationId, signal) {
+  return attendanceRequest(`/api/users/attendance/notifications/${encodeURIComponent(notificationId)}/`, {
+    method: 'PATCH',
+    body: JSON.stringify({}),
+    signal,
+  });
 }
 
 export function getCurrentAttendanceStreak(records, today = new Date()) {

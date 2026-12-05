@@ -9,7 +9,7 @@ import '../../brand-palette.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ChristmasAtmosphere>
+    <ChristmasAtmosphere seasonal={false}>
       <AdminDashboard previewMode />
     </ChristmasAtmosphere>
   </StrictMode>,

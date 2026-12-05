@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Bell,
+  CheckCircle2,
   CalendarDays,
   Check,
   ChevronLeft,
@@ -9,10 +11,20 @@ import {
   Clock3,
   HeartPulse,
   RefreshCw,
+  Send,
+  ShieldCheck,
   X,
   XCircle,
 } from 'lucide-react';
-import { fetchAttendance } from './attendance-api';
+import AttendanceAnalytics from './AttendanceAnalytics';
+import {
+  fetchAttendance,
+  fetchAttendanceAnalytics,
+  fetchAttendanceNotifications,
+  fetchLeaveRequests,
+  markAttendanceNotificationRead,
+  submitLeaveApplication,
+} from './attendance-api';
 import './attendance-page.css';
 
 const STATUS_OPTIONS = [
@@ -30,6 +42,22 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   year: 'numeric',
 });
+const HISTORY_DATE_FORMAT = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+function AttendanceOverviewCard({ label, value, note, icon: Icon, tone = 'blue' }) {
+  return (
+    <article className={`attendance-overview-card tone-${tone}`}>
+      <span className="attendance-overview-icon"><Icon size={17} /></span>
+      <span className="attendance-overview-label">{label}</span>
+      <strong>{value}</strong>
+      {note && <small>{note}</small>}
+    </article>
+  );
+}
 
 function localDate(year, monthIndex, day) {
   return new Date(year, monthIndex, day);
@@ -44,6 +72,15 @@ function dateKey(date) {
 
 function monthInputValue(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function inclusiveDuration(start, end) {
+  if (!start || !end || start > end) return 0;
+  const [startYear, startMonth, startDay] = start.split('-').map(Number);
+  const [endYear, endMonth, endDay] = end.split('-').map(Number);
+  const startUtc = Date.UTC(startYear, startMonth - 1, startDay);
+  const endUtc = Date.UTC(endYear, endMonth - 1, endDay);
+  return Math.floor((endUtc - startUtc) / 86400000) + 1;
 }
 
 function statusLabel(status) {
@@ -151,6 +188,31 @@ export default function AttendancePage({ onBack }) {
     return localDate(today.getFullYear(), today.getMonth(), 1);
   });
   const [monthData, setMonthData] = useState(null);
+  const [overallData, setOverallData] = useState(null);
+  const [overallLoading, setOverallLoading] = useState(true);
+  const [overallError, setOverallError] = useState('');
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState('');
+  const [leaveApplications, setLeaveApplications] = useState([]);
+  const [leavesLoading, setLeavesLoading] = useState(true);
+  const [leavesError, setLeavesError] = useState('');
+  const [notifications, setNotifications] = useState([]);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [notificationsError, setNotificationsError] = useState('');
+  const [notificationBusyId, setNotificationBusyId] = useState(null);
+  const [leaveForm, setLeaveForm] = useState({
+    startDate: '',
+    endDate: '',
+    leaveType: 'MEDICAL',
+    description: '',
+  });
+  const [leaveSubmitting, setLeaveSubmitting] = useState(false);
+  const [leaveSubmitError, setLeaveSubmitError] = useState('');
+  const [leaveSubmitSuccess, setLeaveSubmitSuccess] = useState('');
+  const [historySubject, setHistorySubject] = useState('all');
+  const [historyStatus, setHistoryStatus] = useState('all');
+  const [historyDate, setHistoryDate] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -172,14 +234,84 @@ export default function AttendancePage({ onBack }) {
     return () => controller.abort();
   }, [monthDate, reloadKey]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchAttendance(null, controller.signal)
+      .then(setOverallData)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setOverallError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setOverallLoading(false);
+      });
+
+    fetchAttendanceAnalytics('', controller.signal)
+      .then(setAnalyticsData)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setAnalyticsError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAnalyticsLoading(false);
+      });
+
+    fetchLeaveRequests('', controller.signal)
+      .then((result) => {
+        setLeaveApplications(result);
+        setLeavesError('');
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setLeavesError(requestError.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLeavesLoading(false);
+      });
+
+    fetchAttendanceNotifications(controller.signal)
+      .then((result) => {
+        setNotifications(result.notifications);
+        setUnreadNotifications(result.unread_count);
+      })
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setNotificationsError(requestError.message);
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setInterval(() => {
+      fetchLeaveRequests('', controller.signal)
+        .then(setLeaveApplications)
+        .catch((requestError) => {
+          if (requestError.name !== 'AbortError') setLeavesError(requestError.message);
+        });
+      fetchAttendanceNotifications(controller.signal)
+        .then((result) => {
+          setNotifications(result.notifications);
+          setUnreadNotifications(result.unread_count);
+          setNotificationsError('');
+        })
+        .catch((requestError) => {
+          if (requestError.name !== 'AbortError') setNotificationsError(requestError.message);
+        });
+    }, 30000);
+    return () => {
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, []);
+
   const records = monthData?.records || NO_RECORDS;
+  const subjectRecords = monthData?.subjectRecords || NO_RECORDS;
   const counts = useMemo(() => getCounts(records), [records]);
   const totalDays = monthData?.totalDays ?? records.length;
   const knownRecordDays = records.length;
   const attendanceUnits = counts.present + counts.halfDay * 0.5;
   const attendancePercentage = totalDays > 0
     ? Math.round((attendanceUnits / totalDays) * 100)
-    : 0;
+    : null;
   const isDataAvailable = !isLoading && !error;
   const { days, weeks } = useMemo(() => makeCalendarDays(monthDate, records), [monthDate, records]);
   const selectedRecord = selectedDate
@@ -205,6 +337,22 @@ export default function AttendancePage({ onBack }) {
     && monthDate.getMonth() === today.getMonth();
   const isFutureMonth = monthDate > localDate(today.getFullYear(), today.getMonth(), 1);
   const isEmpty = !isLoading && !error && knownRecordDays === 0;
+  const approvedLeaveDays = leaveApplications
+    .filter((application) => application.status === 'APPROVED')
+    .reduce((days, application) => days + Number(application.total_days || 0), 0);
+  const overallPercentage = overallData?.totalDays
+    ? Number(overallData.attendancePercentage)
+    : null;
+  const historySubjects = [...new Set(subjectRecords.map((record) => record.subject).filter(Boolean))].sort();
+  const historyRows = [
+    ...records.map((record) => ({ ...record, subject: 'Daily attendance', key: `daily-${record.date}` })),
+    ...subjectRecords.map((record, index) => ({ ...record, key: `subject-${record.date}-${record.subject}-${index}` })),
+  ]
+    .filter((record) => historySubject === 'all' || record.subject === historySubject)
+    .filter((record) => historyStatus === 'all' || record.status.toUpperCase() === historyStatus)
+    .filter((record) => !historyDate || record.date === historyDate)
+    .sort((left, right) => right.date.localeCompare(left.date) || left.subject.localeCompare(right.subject));
+  const leaveDuration = inclusiveDuration(leaveForm.startDate, leaveForm.endDate);
 
   function resetMonthView() {
     setMonthData(null);
@@ -250,9 +398,84 @@ export default function AttendancePage({ onBack }) {
   function retry() {
     setMonthData(null);
     setIsLoading(true);
+    setOverallLoading(true);
+    setOverallError('');
+    setAnalyticsLoading(true);
+    setAnalyticsError('');
+    setLeavesLoading(true);
+    setLeavesError('');
+    setNotificationsError('');
     setError('');
     setSelectedDate(null);
     setReloadKey((key) => key + 1);
+  }
+
+  function retryAnalytics() {
+    setAnalyticsLoading(true);
+    setAnalyticsError('');
+    fetchAttendanceAnalytics('')
+      .then(setAnalyticsData)
+      .catch((requestError) => setAnalyticsError(requestError.message))
+      .finally(() => setAnalyticsLoading(false));
+  }
+
+  async function submitLeave(event) {
+    event.preventDefault();
+    setLeaveSubmitError('');
+    setLeaveSubmitSuccess('');
+    if (leaveForm.startDate > leaveForm.endDate) {
+      setLeaveSubmitError('The leave end date must be on or after the start date.');
+      return;
+    }
+
+    const leaveLabels = {
+      MEDICAL: 'Medical leave',
+      PERSONAL: 'Personal leave',
+      FAMILY: 'Family emergency',
+      OTHER: 'Other leave',
+    };
+    const additionalReason = leaveForm.description.trim();
+    setLeaveSubmitting(true);
+    setOverallLoading(true);
+    setAnalyticsLoading(true);
+    setLeavesLoading(true);
+    setOverallError('');
+    setAnalyticsError('');
+    setLeavesError('');
+    setNotificationsError('');
+    try {
+      await submitLeaveApplication({
+        start_date: leaveForm.startDate,
+        end_date: leaveForm.endDate,
+        leave_type: leaveForm.leaveType,
+        reason: additionalReason
+          ? `${leaveLabels[leaveForm.leaveType]}: ${additionalReason}`
+          : leaveLabels[leaveForm.leaveType],
+      });
+      setLeaveForm({ startDate: '', endDate: '', leaveType: 'MEDICAL', description: '' });
+      setLeaveSubmitSuccess('Your leave application was submitted and is pending administrator review.');
+      setReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setLeaveSubmitError(requestError.message);
+    } finally {
+      setLeaveSubmitting(false);
+    }
+  }
+
+  async function markNotificationRead(notification) {
+    setNotificationBusyId(notification.id);
+    setNotificationsError('');
+    try {
+      await markAttendanceNotificationRead(notification.id);
+      setNotifications((current) => current.map((item) => (
+        item.id === notification.id ? { ...item, is_read: true } : item
+      )));
+      setUnreadNotifications((count) => Math.max(0, count - (notification.is_read ? 0 : 1)));
+    } catch (requestError) {
+      setNotificationsError(requestError.message);
+    } finally {
+      setNotificationBusyId(null);
+    }
   }
 
   return (
@@ -278,6 +501,108 @@ export default function AttendancePage({ onBack }) {
           <button type="button" onClick={retry}><RefreshCw size={15} /> Retry</button>
         </div>
       )}
+
+      {(notifications.length > 0 || notificationsError) && (
+        <section className="attendance-notification-panel" aria-label="Leave decision notifications">
+          <div className="attendance-panel-heading">
+            <div>
+              <h2><Bell size={16} /> Leave decisions</h2>
+              <p>{unreadNotifications ? `${unreadNotifications} unread update${unreadNotifications === 1 ? '' : 's'}` : 'Recent administrator updates'}</p>
+            </div>
+            <span className="attendance-notification-count">{unreadNotifications}</span>
+          </div>
+          {notificationsError && <p className="attendance-inline-error" role="alert">{notificationsError}</p>}
+          <div className="attendance-notification-list">
+            {!notifications.length && !notificationsError && <p className="attendance-history-empty">No leave decisions have been posted.</p>}
+            {notifications.slice(0, 3).map((notification) => (
+              <article className={`attendance-notification${notification.is_read ? '' : ' is-unread'}`} key={notification.id}>
+                <CheckCircle2 size={17} />
+                <div><strong>{notification.title}</strong><p>{notification.message}</p><small>{new Date(notification.created_at).toLocaleDateString()}</small></div>
+                {!notification.is_read && (
+                  <button
+                    type="button"
+                    onClick={() => markNotificationRead(notification)}
+                    disabled={notificationBusyId === notification.id}
+                  >
+                    {notificationBusyId === notification.id ? 'Saving…' : 'Mark read'}
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="attendance-overview" aria-label="Overall attendance summary">
+        <div className="attendance-overview-heading">
+          <div><h2>Attendance overview</h2><p>Your complete record to date, based only on attendance entered by your school.</p></div>
+          {overallLoading && <span role="status">Updating…</span>}
+        </div>
+        {overallError && (
+          <div className="attendance-inline-error" role="alert">
+            <span>{overallError}</span>
+            <button type="button" onClick={retry}>Retry</button>
+          </div>
+        )}
+        <div className="attendance-overview-grid">
+          <article className="attendance-overall-card">
+            <div>
+              <span className="attendance-overview-label">Overall attendance</span>
+              <strong>{overallLoading ? '…' : overallPercentage == null ? '—' : `${overallPercentage}%`}</strong>
+              <small>{overallData?.totalDays ? 'Half days count as 0.5 toward attendance.' : 'No attendance records yet.'}</small>
+            </div>
+            <AttendanceDonut
+              segments={[
+                { id: 'present', color: 'green', value: overallData ? overallData.presentDays + overallData.lateDays : 0 },
+                { id: 'absent', color: 'red', value: overallData?.absentDays || 0 },
+                { id: 'half-day', color: 'amber', value: overallData?.halfDayDays || 0 },
+                { id: 'medical', color: 'blue', value: overallData?.medicalDays || 0 },
+              ]}
+              percentage={overallLoading ? null : overallPercentage}
+            />
+          </article>
+          <AttendanceOverviewCard
+            label="Recorded class days"
+            value={overallLoading ? '…' : overallData?.totalDays ?? '—'}
+            note="Daily attendance records"
+            icon={CalendarDays}
+          />
+          <AttendanceOverviewCard
+            label="Present days"
+            value={overallLoading ? '…' : overallData ? overallData.presentDays + overallData.lateDays : '—'}
+            note="Full-day present or late"
+            icon={Check}
+            tone="green"
+          />
+          <AttendanceOverviewCard
+            label="Classes missed"
+            value={overallLoading ? '…' : overallData?.absentDays ?? '—'}
+            note="Recorded as absent"
+            icon={XCircle}
+            tone="red"
+          />
+          <AttendanceOverviewCard
+            label="Approved leave days"
+            value={leavesLoading ? '…' : approvedLeaveDays}
+            note="Approved requests only"
+            icon={ShieldCheck}
+            tone="green"
+          />
+          <AttendanceOverviewCard
+            label="Half days"
+            value={overallLoading ? '…' : overallData?.halfDayDays ?? '—'}
+            note="Counted as half attendance"
+            icon={Clock3}
+            tone="amber"
+          />
+          <AttendanceOverviewCard
+            label="Minimum required"
+            value="75%"
+            note="Attendance benchmark"
+            icon={HeartPulse}
+          />
+        </div>
+      </section>
 
       <section className="attendance-summary-grid" aria-label={`${monthName} attendance summary`}>
         {STATUS_OPTIONS.map((option) => (
@@ -474,6 +799,162 @@ export default function AttendancePage({ onBack }) {
           </div>
         </section>
       </div>
+
+      <AttendanceAnalytics
+        analytics={analyticsData}
+        loading={analyticsLoading}
+        error={analyticsError}
+        onRetry={retryAnalytics}
+      />
+
+      <section className="attendance-panel attendance-history-panel">
+        <div className="attendance-panel-heading">
+          <div>
+            <h2>Attendance history</h2>
+            <p>Date- and subject-wise records for the selected month · {monthName}</p>
+          </div>
+          <label className="attendance-history-month">
+            <CalendarDays size={14} />
+            <input
+              type="month"
+              value={monthInputValue(monthDate)}
+              max={monthInputValue(today)}
+              onChange={(event) => handleMonthChange(event.target.value)}
+              aria-label="Filter attendance history by month"
+            />
+          </label>
+        </div>
+        <div className="attendance-history-filters">
+          <label>
+            <span>Subject</span>
+            <select value={historySubject} onChange={(event) => setHistorySubject(event.target.value)}>
+              <option value="all">All subjects</option>
+              <option value="Daily attendance">Daily attendance</option>
+              {historySubjects.map((subject) => <option value={subject} key={subject}>{subject}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Status</span>
+            <select value={historyStatus} onChange={(event) => setHistoryStatus(event.target.value)}>
+              <option value="all">All statuses</option>
+              {STATUS_OPTIONS.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+              <option value="LATE">Late</option>
+            </select>
+          </label>
+          <label>
+            <span>Date</span>
+            <input type="date" value={historyDate} onChange={(event) => setHistoryDate(event.target.value)} />
+          </label>
+          <button type="button" onClick={() => { setHistorySubject('all'); setHistoryStatus('all'); setHistoryDate(''); }}>
+            Clear filters
+          </button>
+        </div>
+        {isLoading ? (
+          <p className="attendance-history-empty" role="status">Loading attendance history…</p>
+        ) : error ? (
+          <p className="attendance-history-empty">Attendance history is unavailable until the request succeeds.</p>
+        ) : historyRows.length ? (
+          <div className="attendance-history-scroll">
+            <table className="attendance-history-table">
+              <thead><tr><th>Date</th><th>Subject</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody>
+                {historyRows.map((record) => (
+                  <tr key={record.key}>
+                    <td>{HISTORY_DATE_FORMAT.format(record.parsedDate)}</td>
+                    <td>{record.subject}</td>
+                    <td><span className={`attendance-history-status status-${record.status.toLowerCase().replace('_', '-')}`}>{statusLabel(record.status.toUpperCase())}</span></td>
+                    <td>{record.remarks || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="attendance-history-empty">No attendance records match these filters for {monthName}.</p>
+        )}
+      </section>
+
+      <section className="attendance-panel attendance-leave-panel">
+        <div className="attendance-panel-heading">
+          <div>
+            <h2>Leave applications</h2>
+            <p>Submit a request and track its review. Applications remain pending until an administrator decides.</p>
+          </div>
+          <span className="attendance-leave-policy">Not auto-approved</span>
+        </div>
+        <form className="attendance-leave-form" onSubmit={submitLeave}>
+          <label>
+            <span>Leave reason</span>
+            <select
+              value={leaveForm.leaveType}
+              onChange={(event) => setLeaveForm((current) => ({ ...current, leaveType: event.target.value }))}
+            >
+              <option value="MEDICAL">Medical</option>
+              <option value="PERSONAL">Personal</option>
+              <option value="FAMILY">Family emergency</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </label>
+          <label>
+            <span>Start date</span>
+            <input
+              type="date"
+              value={leaveForm.startDate}
+              onChange={(event) => setLeaveForm((current) => ({ ...current, startDate: event.target.value }))}
+              required
+            />
+          </label>
+          <label>
+            <span>End date</span>
+            <input
+              type="date"
+              min={leaveForm.startDate || undefined}
+              value={leaveForm.endDate}
+              onChange={(event) => setLeaveForm((current) => ({ ...current, endDate: event.target.value }))}
+              required
+            />
+          </label>
+          <div className="attendance-leave-duration"><span>Duration</span><strong>{leaveDuration || '—'} {leaveDuration === 1 ? 'day' : 'days'}</strong></div>
+          <label className="attendance-leave-description">
+            <span>Additional description <small>(optional)</small></span>
+            <textarea
+              rows="3"
+              maxLength="220"
+              value={leaveForm.description}
+              onChange={(event) => setLeaveForm((current) => ({ ...current, description: event.target.value }))}
+              placeholder="Add any useful details for the administrator."
+            />
+          </label>
+          {leaveSubmitError && <p className="attendance-inline-error" role="alert">{leaveSubmitError}</p>}
+          {leaveSubmitSuccess && <p className="attendance-success-message" role="status"><CheckCircle2 size={16} />{leaveSubmitSuccess}</p>}
+          <button type="submit" className="attendance-leave-submit" disabled={leaveSubmitting || !leaveDuration}>
+            <Send size={15} />{leaveSubmitting ? 'Submitting…' : 'Submit leave application'}
+          </button>
+        </form>
+
+        <div className="attendance-leave-status-list">
+          <h3>Your applications</h3>
+          {leavesError ? (
+            <div className="attendance-inline-error" role="alert"><span>{leavesError}</span><button type="button" onClick={retry}>Retry</button></div>
+          ) : leavesLoading ? (
+            <p className="attendance-history-empty" role="status">Loading leave applications…</p>
+          ) : leaveApplications.length ? (
+            leaveApplications.map((application) => (
+              <article className="attendance-leave-status-card" key={application.id}>
+                <div>
+                  <strong>{application.leave_type === 'MEDICAL' ? 'Medical' : application.leave_type === 'FAMILY' ? 'Family emergency' : application.leave_type === 'PERSONAL' ? 'Personal' : 'Other'} · {application.total_days} {application.total_days === 1 ? 'day' : 'days'}</strong>
+                  <p>{application.start_date} – {application.end_date} · Applied {new Date(application.created_at).toLocaleDateString()}</p>
+                  <small>{application.reason}</small>
+                  {application.review_remarks && <small className="attendance-review-remarks">Administrator: {application.review_remarks}</small>}
+                </div>
+                <span className={`attendance-leave-badge status-${application.status.toLowerCase()}`}>{application.status === 'PENDING' ? 'Pending approval' : application.status[0] + application.status.slice(1).toLowerCase()}</span>
+              </article>
+            ))
+          ) : (
+            <p className="attendance-history-empty">You have not submitted any leave applications.</p>
+          )}
+        </div>
+      </section>
 
     </main>
   );
