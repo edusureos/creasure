@@ -27,6 +27,62 @@
   font-size: 0.68rem;
 }
 
+.att-analytics-date-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.8rem 0 0.25rem;
+}
+
+.att-analytics-date-filters label {
+  display: grid;
+  gap: 0.25rem;
+  color: #64748b;
+  font-size: 0.61rem;
+  font-weight: 700;
+}
+
+.att-analytics-date-filters input {
+  min-height: 2rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid #dfe6ed;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #263445;
+  font: inherit;
+}
+
+.att-analytics-date-filters button {
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #0a192f;
+  border-radius: 0.5rem;
+  background: #0a192f;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.63rem;
+  font-weight: 700;
+}
+
+.att-analytics-date-filters button.att-analytics-reset {
+  border-color: #dfe6ed;
+  background: #fff;
+  color: #526278;
+}
+
+.att-analytics-date-filters button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.att-analytics-range-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #a1332d;
+  font-size: 0.63rem;
+}
+
 .att-analytics-tabs {
   display: flex;
   gap: 0.3rem;
@@ -157,56 +213,11 @@
   background: #dc5a52;
 }
 
-.att-subject-chart {
-  display: grid;
-  gap: 0.9rem;
-  padding: 1rem 0;
-}
-
-.att-subject-row {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.att-subject-label {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.7rem;
-}
-
-.att-subject-label strong {
-  overflow: hidden;
-  color: #263445;
-  font-size: 0.72rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.att-subject-label span {
-  flex: 0 0 auto;
-  color: #8290a1;
-  font-size: 0.62rem;
-}
-
-.att-subject-track,
 .att-comparison-track {
   height: 0.52rem;
   overflow: hidden;
   border-radius: 99px;
   background: #edf2f6;
-}
-
-.att-subject-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #1d7a55;
-  transition: width 180ms ease;
-}
-
-.att-subject-track span.is-low {
-  background: #dc5a52;
 }
 
 .att-comparison {
@@ -279,5 +290,5 @@
 @media (max-width: 560px) {
   .att-analytics-card { padding: 0.9rem; }
   .att-analytics-tabs button { font-size: 0.61rem; }
-  .att-subject-label { align-items: flex-start; flex-direction: column; gap: 0.15rem; }
+  .att-analytics-date-filters label { flex: 1 1 8rem; }
 }

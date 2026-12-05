@@ -635,6 +635,16 @@ class AttendanceStreakLeaveAnalyticsTests(APITestCase):
         self.assertEqual(summary.data['subject_records'][0]['subject'], 'Mathematics')
         self.assertEqual(analytics.data['monthly'][0]['attendance_percentage'], 75.0)
         self.assertEqual(analytics.data['subject_wise'][0]['attendance_percentage'], 50.0)
+        self.assertEqual([row['date'] for row in analytics.data['daily']], [
+            '2026-11-10', '2026-11-11',
+        ])
+
+        date_range = self.client.get('/api/users/attendance/analytics/', {
+            'start_date': '2026-11-11',
+            'end_date': '2026-11-11',
+        })
+        self.assertEqual(len(date_range.data['daily']), 1)
+        self.assertEqual(date_range.data['daily'][0]['attendance_percentage'], 50.0)
 
     def test_leave_decision_notifications_are_private_and_can_be_marked_read(self):
         leave = LeaveRequest.objects.create(

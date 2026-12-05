@@ -139,10 +139,27 @@ function Percent({ value }) {
   return value == null ? '—' : `${Number(value).toFixed(1)}%`;
 }
 
-function fetchSchoolAttendanceAnalytics(token, signal) {
-  return adminRequest(adminEndpoints.attendanceAnalytics, token, { signal }).then((result) => {
-    if (!Array.isArray(result?.monthly) || !Array.isArray(result?.weekly) || !Array.isArray(result?.subject_wise)) {
+function fetchSchoolAttendanceAnalytics(token, signal, dateRange = {}) {
+  const params = new URLSearchParams();
+  if (dateRange.startDate) params.set('start_date', dateRange.startDate);
+  if (dateRange.endDate) params.set('end_date', dateRange.endDate);
+  const query = params.toString();
+  const endpoint = `${adminEndpoints.attendanceAnalytics}${query ? `?${query}` : ''}`;
+  return adminRequest(endpoint, token, { signal }).then((result) => {
+    if (!Array.isArray(result?.daily) || !Array.isArray(result?.monthly) || !Array.isArray(result?.weekly)) {
       throw new Error('The server returned invalid school attendance analytics.');
+    }
+    return result;
+  });
+}
+
+function fetchStudentAttendanceAnalytics(token, studentId, startDate, endDate, signal) {
+  const params = new URLSearchParams({ student_id: studentId });
+  if (startDate) params.set('start_date', startDate);
+  if (endDate) params.set('end_date', endDate);
+  return adminRequest(`${adminEndpoints.attendanceAnalytics}?${params}`, token, { signal }).then((result) => {
+    if (!Array.isArray(result?.daily) || !Array.isArray(result?.monthly) || !Array.isArray(result?.weekly)) {
+      throw new Error('The server returned invalid student analytics.');
     }
     return result;
   });
@@ -198,6 +215,7 @@ export default function AttendanceManagementPage({
   const requestRef = useRef(null);
   const submissionRequestRef = useRef(null);
   const analyticsRequestRef = useRef(null);
+  const schoolAnalyticsRequestRef = useRef(null);
 
   const classOptions = data?.class_options || [];
   const selectedClass = classOptions.find((item) => item.class_grade === filters.classGrade);
@@ -207,6 +225,7 @@ export default function AttendanceManagementPage({
     requestRef.current?.abort();
     submissionRequestRef.current?.abort();
     analyticsRequestRef.current?.abort();
+    schoolAnalyticsRequestRef.current?.abort();
   }, []);
 
   useEffect(() => {
@@ -255,6 +274,7 @@ export default function AttendanceManagementPage({
   useEffect(() => {
     if (previewMode || !token) return undefined;
     const controller = new AbortController();
+    schoolAnalyticsRequestRef.current = controller;
     fetchSchoolAttendanceAnalytics(token, controller.signal)
       .then(setSchoolAnalytics)
       .catch((requestError) => {
@@ -263,9 +283,15 @@ export default function AttendanceManagementPage({
         }
       })
       .finally(() => {
-        if (!controller.signal.aborted) setSchoolAnalyticsLoading(false);
+        if (schoolAnalyticsRequestRef.current === controller) {
+          schoolAnalyticsRequestRef.current = null;
+          setSchoolAnalyticsLoading(false);
+        }
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (schoolAnalyticsRequestRef.current === controller) schoolAnalyticsRequestRef.current = null;
+    };
   }, [token, previewMode]);
 
   useEffect(() => {
@@ -278,18 +304,8 @@ export default function AttendanceManagementPage({
     analyticsRequestRef.current?.abort();
     const controller = new AbortController();
     analyticsRequestRef.current = controller;
-    const params = new URLSearchParams({
-      student_id: studentId,
-      start_date: applied.startDate,
-      end_date: applied.endDate,
-    });
-    adminRequest(`${adminEndpoints.attendanceAnalytics}?${params}`, token, { signal: controller.signal })
-      .then((result) => {
-        if (!Array.isArray(result?.monthly) || !Array.isArray(result?.weekly) || !Array.isArray(result?.subject_wise)) {
-          throw new Error('The server returned invalid student analytics.');
-        }
-        setStudentAnalytics(result);
-      })
+    fetchStudentAttendanceAnalytics(token, studentId, applied.startDate, applied.endDate, controller.signal)
+      .then(setStudentAnalytics)
       .catch((requestError) => {
         if (requestError.name !== 'AbortError') {
           setStudentAnalyticsError(requestError instanceof Error ? requestError.message : 'Student analytics could not be loaded.');
@@ -303,6 +319,51 @@ export default function AttendanceManagementPage({
       });
     return () => controller.abort();
   }, [data?.selected_student?.student_id, applied.startDate, applied.endDate, token, previewMode]);
+
+  function loadSchoolAnalytics(startDate = '', endDate = '') {
+    if (previewMode || !token) return;
+    schoolAnalyticsRequestRef.current?.abort();
+    const controller = new AbortController();
+    schoolAnalyticsRequestRef.current = controller;
+    setSchoolAnalyticsLoading(true);
+    setSchoolAnalyticsError('');
+    fetchSchoolAttendanceAnalytics(token, controller.signal, { startDate, endDate })
+      .then(setSchoolAnalytics)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setSchoolAnalyticsError(requestError instanceof Error ? requestError.message : 'School attendance analytics could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (schoolAnalyticsRequestRef.current === controller) {
+          schoolAnalyticsRequestRef.current = null;
+          setSchoolAnalyticsLoading(false);
+        }
+      });
+  }
+
+  function loadSelectedStudentAnalytics(startDate, endDate) {
+    const studentId = data?.selected_student?.student_id;
+    if (!studentId || previewMode || !token) return;
+    analyticsRequestRef.current?.abort();
+    const controller = new AbortController();
+    analyticsRequestRef.current = controller;
+    setStudentAnalyticsLoading(true);
+    setStudentAnalyticsError('');
+    fetchStudentAttendanceAnalytics(token, studentId, startDate, endDate, controller.signal)
+      .then(setStudentAnalytics)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') {
+          setStudentAnalyticsError(requestError instanceof Error ? requestError.message : 'Student analytics could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (analyticsRequestRef.current === controller) {
+          analyticsRequestRef.current = null;
+          setStudentAnalyticsLoading(false);
+        }
+      });
+  }
 
   function loadReport(targetPage, type, queryFilters) {
     if (previewMode || !token) return;
@@ -625,14 +686,8 @@ export default function AttendanceManagementPage({
                 analytics={schoolAnalytics}
                 loading={schoolAnalyticsLoading}
                 error={schoolAnalyticsError}
-                onRetry={() => {
-                  setSchoolAnalyticsLoading(true);
-                  setSchoolAnalyticsError('');
-                  fetchSchoolAttendanceAnalytics(token)
-                    .then(setSchoolAnalytics)
-                    .catch((requestError) => setSchoolAnalyticsError(requestError instanceof Error ? requestError.message : 'School attendance analytics could not be loaded.'))
-                    .finally(() => setSchoolAnalyticsLoading(false));
-                }}
+                onRetry={loadSchoolAnalytics}
+                onDateRangeChange={loadSchoolAnalytics}
               />
             </section>
           )}
@@ -925,24 +980,14 @@ export default function AttendanceManagementPage({
                         <MetricCard label="Absent days" value={data.selected_student.absent_days} />
                       </div>
                       <AttendanceAnalytics
-                        key={data.selected_student.student_id}
+                        key={`${data.selected_student.student_id}-${applied.startDate}-${applied.endDate}`}
                         analytics={studentAnalytics}
                         loading={studentAnalyticsLoading}
                         error={studentAnalyticsError}
-                        onRetry={() => {
-                          const studentId = data.selected_student.student_id;
-                          const params = new URLSearchParams({
-                            student_id: studentId,
-                            start_date: applied.startDate,
-                            end_date: applied.endDate,
-                          });
-                          setStudentAnalyticsLoading(true);
-                          setStudentAnalyticsError('');
-                          adminRequest(`${adminEndpoints.attendanceAnalytics}?${params}`, token)
-                            .then(setStudentAnalytics)
-                            .catch((requestError) => setStudentAnalyticsError(requestError.message))
-                            .finally(() => setStudentAnalyticsLoading(false));
-                        }}
+                        onRetry={loadSelectedStudentAnalytics}
+                        onDateRangeChange={loadSelectedStudentAnalytics}
+                        initialStartDate={applied.startDate}
+                        initialEndDate={applied.endDate}
                       />
                       <div className="att-history-controls">
                         <h3>Individual attendance history</h3>

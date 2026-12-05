@@ -1686,11 +1686,34 @@ def _resolve_target_student(request):
 
 
 def _build_analytics_payload(student_qs, subject_qs):
-    """Aggregate monthly, weekly, and subject-wise attendance breakdowns."""
+    """Aggregate daily, monthly, weekly, and subject-wise attendance breakdowns."""
+    daily_map = {}
     monthly_map = {}
     weekly_map = {}
 
     for rec in student_qs.order_by("date"):
+        d_bucket = daily_map.setdefault(
+            rec.date,
+            {
+                "date": rec.date.isoformat(),
+                "label": rec.date.strftime("%b %d"),
+                "total_days": 0,
+                "present_days": 0,
+                "half_day_days": 0,
+                "absent_days": 0,
+                "medical_days": 0,
+            },
+        )
+        d_bucket["total_days"] += 1
+        if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
+            d_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.HALF_DAY:
+            d_bucket["half_day_days"] += 1
+        elif rec.status == Attendance.Status.ABSENT:
+            d_bucket["absent_days"] += 1
+        elif rec.status == Attendance.Status.MEDICAL:
+            d_bucket["medical_days"] += 1
+
         m_key = (rec.date.year, rec.date.month)
         m_bucket = monthly_map.setdefault(
             m_key,
@@ -1742,6 +1765,16 @@ def _build_analytics_payload(student_qs, subject_qs):
             w_bucket["absent_days"] += 1
         elif rec.status == Attendance.Status.MEDICAL:
             w_bucket["medical_days"] += 1
+
+    daily = []
+    for key in sorted(daily_map.keys()):
+        item = daily_map[key]
+        item["attendance_percentage"] = (
+            round(((item["present_days"] + item.get("half_day_days", 0) * 0.5) / item["total_days"]) * 100, 1)
+            if item["total_days"]
+            else None
+        )
+        daily.append(item)
 
     monthly = []
     for key in sorted(monthly_map.keys()):
@@ -1797,7 +1830,7 @@ def _build_analytics_payload(student_qs, subject_qs):
         )
         subject_wise.append(item)
 
-    return monthly, weekly, subject_wise
+    return daily, monthly, weekly, subject_wise
 
 
 class StudentStreakAndThresholdView(APIView):
@@ -2309,7 +2342,7 @@ class AttendanceAnalyticsView(APIView):
             att_qs = att_qs.filter(date__lte=end_date)
             subj_qs = subj_qs.filter(date__lte=end_date)
 
-        monthly, weekly, subject_wise = _build_analytics_payload(att_qs, subj_qs)
+        daily, monthly, weekly, subject_wise = _build_analytics_payload(att_qs, subj_qs)
         return Response(
             {
                 "student_id": scope_id,
@@ -2317,6 +2350,7 @@ class AttendanceAnalyticsView(APIView):
                     "start_date": start_date.isoformat() if start_date else None,
                     "end_date": end_date.isoformat() if end_date else None,
                 },
+                "daily": daily,
                 "monthly": monthly,
                 "weekly": weekly,
                 "subject_wise": subject_wise,
@@ -2360,7 +2394,7 @@ class StudentAttendanceReportPDFView(APIView):
         medical_days = att_qs.filter(status=Attendance.Status.MEDICAL).count()
         pct = round((present_days / total_days) * 100, 1) if total_days else None
 
-        monthly, _, subject_wise = _build_analytics_payload(att_qs, subj_qs)
+        _, monthly, _, subject_wise = _build_analytics_payload(att_qs, subj_qs)
         streak = calculate_individual_streak(target_user, school_id=target_user.school_id)
         threshold = evaluate_attendance_threshold(target_user, school_id=target_user.school_id)
         policy = get_school_attendance_policy(target_user.school_id)

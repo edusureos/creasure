@@ -90,15 +90,17 @@ export async function fetchAttendance(monthDate, signal) {
   };
 }
 
-export async function fetchAttendanceAnalytics(studentId, signal) {
+export async function fetchAttendanceAnalytics(studentId, signal, dateRange = {}) {
   const params = new URLSearchParams();
   if (studentId) params.set('student_id', studentId);
+  if (dateRange.startDate) params.set('start_date', dateRange.startDate);
+  if (dateRange.endDate) params.set('end_date', dateRange.endDate);
   const query = params.toString();
   const payload = await attendanceRequest(
     `/api/users/attendance/analytics/${query ? `?${query}` : ''}`,
     { signal },
   );
-  if (!Array.isArray(payload?.monthly) || !Array.isArray(payload?.weekly) || !Array.isArray(payload?.subject_wise)) {
+  if (!Array.isArray(payload?.daily) || !Array.isArray(payload?.monthly) || !Array.isArray(payload?.weekly)) {
     throw new Error('The attendance analytics response has an invalid format.');
   }
   return payload;

@@ -1,23 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import './attendance-analytics.css';
 
 const VIEWS = [
   { id: 'monthly', label: 'Monthly trend' },
   { id: 'weekly', label: 'Weekly trend' },
-  { id: 'subjects', label: 'By subject' },
+  { id: 'daily', label: 'Date-wise' },
 ];
 
 function percent(value) {
   return value == null ? null : Math.max(0, Math.min(100, Number(value)));
 }
 
-function AttendanceLineChart({ rows, labelKey }) {
-  const visibleRows = rows.slice(-12);
+function AttendanceLineChart({ rows, labelKey, dateWise = false }) {
+  const visibleRows = dateWise ? rows : rows.slice(-12);
   if (!visibleRows.length) {
     return <p className="att-chart-empty">No attendance records are available for this view yet.</p>;
   }
 
-  const width = 720;
+  const width = Math.max(720, visibleRows.length * 52);
   const height = 220;
   const left = 36;
   const right = 10;
@@ -41,7 +41,13 @@ function AttendanceLineChart({ rows, labelKey }) {
 
   return (
     <div className="att-line-chart-wrap">
-      <svg className="att-line-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Attendance percentage trend">
+      <svg
+        className="att-line-chart"
+        viewBox={`0 0 ${width} ${height}`}
+        style={{ width: `${width}px` }}
+        role="img"
+        aria-label="Attendance percentage trend"
+      >
         {gridValues.map((value) => {
           const y = top + plotHeight * (1 - value / 100);
           return (
@@ -60,14 +66,17 @@ function AttendanceLineChart({ rows, labelKey }) {
             r="4"
             className={point.value < 75 ? 'att-chart-point is-low' : 'att-chart-point'}
           >
-            <title>{`${point.row[labelKey]}: ${point.value}%`}</title>
+            <title>{`${point.row.date || point.row[labelKey]}: ${point.value}%`}</title>
           </circle>
         ))}
         <line x1={left} x2={width - right} y1={thresholdY} y2={thresholdY} className="att-chart-threshold-line" />
       </svg>
       <div
         className="att-chart-x-labels"
-        style={{ gridTemplateColumns: `repeat(${visibleRows.length}, minmax(2.5rem, 1fr))` }}
+        style={{
+          width: `${width}px`,
+          gridTemplateColumns: `repeat(${visibleRows.length}, minmax(2.5rem, 1fr))`,
+        }}
       >
         {visibleRows.map((row, index) => (
           <span key={`${row[labelKey]}-${index}`} title={row[labelKey]} className={row.attendance_percentage != null && row.attendance_percentage < 75 ? 'is-low' : ''}>
@@ -76,30 +85,6 @@ function AttendanceLineChart({ rows, labelKey }) {
         ))}
       </div>
       <p className="att-chart-key"><i /> Attendance % <span><i /> Below 75% minimum</span></p>
-    </div>
-  );
-}
-
-function SubjectChart({ rows }) {
-  if (!rows.length) {
-    return <p className="att-chart-empty">No subject attendance has been recorded yet.</p>;
-  }
-  return (
-    <div className="att-subject-chart" role="list" aria-label="Subject attendance percentages">
-      {rows.map((row) => {
-        const value = percent(row.attendance_percentage);
-        return (
-          <div className="att-subject-row" key={row.subject_id} role="listitem">
-            <div className="att-subject-label">
-              <strong>{row.subject_name}</strong>
-              <span>{row.present_days} of {row.total_classes} classes · {value == null ? '—' : `${value}%`}</span>
-            </div>
-            <div className="att-subject-track" aria-label={`${row.subject_name}: ${value == null ? 'not available' : `${value}%`}`}>
-              <span className={value != null && value < 75 ? 'is-low' : ''} style={{ width: `${value ?? 0}%` }} />
-            </div>
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -133,25 +118,69 @@ function AttendanceComparison({ rows }) {
   );
 }
 
-export default function AttendanceAnalytics({ analytics, loading, error, onRetry }) {
+export default function AttendanceAnalytics({
+  analytics,
+  loading,
+  error,
+  onRetry,
+  onDateRangeChange,
+  initialStartDate = '',
+  initialEndDate = '',
+}) {
   const [view, setView] = useState('monthly');
-  const trendRows = useMemo(() => (
-    view === 'weekly'
-      ? analytics?.weekly?.map((row) => ({
+  const [dateRangeError, setDateRangeError] = useState('');
+  const dateRangeFormRef = useRef(null);
+  const trendRows = useMemo(() => {
+    if (view === 'daily') return analytics?.daily || [];
+    if (view === 'weekly') {
+      return analytics?.weekly?.map((row) => ({
         ...row,
         chart_label: `${row.start_date.slice(5)} – ${row.end_date.slice(5)}`,
-      })) || []
-      : analytics?.monthly || []
-  ), [analytics, view]);
-  const subjectRows = analytics?.subject_wise || [];
+      })) || [];
+    }
+    return analytics?.monthly || [];
+  }, [analytics, view]);
   const monthlyRows = analytics?.monthly || [];
+
+  function readDateRange() {
+    const formData = new FormData(dateRangeFormRef.current);
+    return {
+      startDate: String(formData.get('start_date') || ''),
+      endDate: String(formData.get('end_date') || ''),
+    };
+  }
+
+  function applyDateRange(event) {
+    event.preventDefault();
+    const range = readDateRange();
+    if (!range.startDate || !range.endDate) {
+      setDateRangeError('Choose both a start date and an end date.');
+      return;
+    }
+    if (range.startDate > range.endDate) {
+      setDateRangeError('The start date must be on or before the end date.');
+      return;
+    }
+    setDateRangeError('');
+    onDateRangeChange?.(range.startDate, range.endDate);
+  }
+
+  function resetDateRange() {
+    const form = dateRangeFormRef.current;
+    if (form) {
+      form.elements.namedItem('start_date').value = '';
+      form.elements.namedItem('end_date').value = '';
+    }
+    setDateRangeError('');
+    onDateRangeChange?.('', '');
+  }
 
   return (
     <section className="att-analytics-card" aria-label="Attendance analytics">
       <div className="att-analytics-heading">
         <div>
           <h2>Graphs &amp; analytics</h2>
-          <p>Trends and subject comparisons from recorded attendance.</p>
+          <p>Review attendance trends over a date range you choose.</p>
         </div>
         <div className="att-analytics-tabs" role="tablist" aria-label="Attendance chart view">
           {VIEWS.map((item) => (
@@ -168,18 +197,38 @@ export default function AttendanceAnalytics({ analytics, loading, error, onRetry
           ))}
         </div>
       </div>
+      <form className="att-analytics-date-filters" ref={dateRangeFormRef} onSubmit={applyDateRange}>
+        <label>
+          <span>From</span>
+          <input type="date" name="start_date" defaultValue={initialStartDate} />
+        </label>
+        <label>
+          <span>To</span>
+          <input type="date" name="end_date" defaultValue={initialEndDate} />
+        </label>
+        <button type="submit" disabled={loading || !onDateRangeChange}>Apply dates</button>
+        <button type="button" className="att-analytics-reset" disabled={loading || !onDateRangeChange} onClick={resetDateRange}>All dates</button>
+        {dateRangeError && <p className="att-analytics-range-error" role="alert">{dateRangeError}</p>}
+      </form>
       {error ? (
         <div className="att-chart-error" role="alert">
           <span>{error}</span>
-          {onRetry && <button type="button" onClick={onRetry}>Retry</button>}
+          {onRetry && (
+            <button type="button" onClick={() => {
+              const range = readDateRange();
+              onRetry(range.startDate, range.endDate);
+            }}>Retry</button>
+          )}
         </div>
       ) : loading ? (
         <p className="att-chart-empty" role="status">Loading attendance analytics…</p>
       ) : (
         <>
-          {view === 'subjects'
-            ? <SubjectChart rows={subjectRows} />
-            : <AttendanceLineChart rows={trendRows} labelKey={view === 'weekly' ? 'chart_label' : 'label'} />}
+          <AttendanceLineChart
+            rows={trendRows}
+            labelKey={view === 'weekly' ? 'chart_label' : 'label'}
+            dateWise={view === 'daily'}
+          />
           <AttendanceComparison rows={monthlyRows} />
         </>
       )}

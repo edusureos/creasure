@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
@@ -203,6 +203,7 @@ export default function AttendancePage({ onBack }) {
   const [reloadKey, setReloadKey] = useState(0);
   const [activeFilter, setActiveFilter] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
+  const analyticsRequestRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -221,15 +222,6 @@ export default function AttendancePage({ onBack }) {
 
   useEffect(() => {
     const controller = new AbortController();
-
-    fetchAttendanceAnalytics('', controller.signal)
-      .then(setAnalyticsData)
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setAnalyticsError(requestError.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setAnalyticsLoading(false);
-      });
 
     fetchLeaveRequests('', controller.signal)
       .then((result) => {
@@ -254,6 +246,25 @@ export default function AttendancePage({ onBack }) {
 
     return () => controller.abort();
   }, [reloadKey]);
+
+  useEffect(() => () => analyticsRequestRef.current?.abort(), []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    analyticsRequestRef.current = controller;
+    fetchAttendanceAnalytics('', controller.signal)
+      .then(setAnalyticsData)
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setAnalyticsError(requestError.message);
+      })
+      .finally(() => {
+        if (analyticsRequestRef.current === controller) {
+          analyticsRequestRef.current = null;
+          setAnalyticsLoading(false);
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -380,13 +391,27 @@ export default function AttendancePage({ onBack }) {
     setReloadKey((key) => key + 1);
   }
 
-  function retryAnalytics() {
+  function loadAnalytics(startDate = '', endDate = '') {
+    analyticsRequestRef.current?.abort();
+    const controller = new AbortController();
+    analyticsRequestRef.current = controller;
     setAnalyticsLoading(true);
     setAnalyticsError('');
-    fetchAttendanceAnalytics('')
+    fetchAttendanceAnalytics('', controller.signal, { startDate, endDate })
       .then(setAnalyticsData)
-      .catch((requestError) => setAnalyticsError(requestError.message))
-      .finally(() => setAnalyticsLoading(false));
+      .catch((requestError) => {
+        if (requestError.name !== 'AbortError') setAnalyticsError(requestError.message);
+      })
+      .finally(() => {
+        if (analyticsRequestRef.current === controller) {
+          analyticsRequestRef.current = null;
+          setAnalyticsLoading(false);
+        }
+      });
+  }
+
+  function retryAnalytics(startDate = '', endDate = '') {
+    loadAnalytics(startDate, endDate);
   }
 
   async function submitLeave(event) {
@@ -704,6 +729,7 @@ export default function AttendancePage({ onBack }) {
         loading={analyticsLoading}
         error={analyticsError}
         onRetry={retryAnalytics}
+        onDateRangeChange={loadAnalytics}
       />
 
       <section className="attendance-panel attendance-history-panel">

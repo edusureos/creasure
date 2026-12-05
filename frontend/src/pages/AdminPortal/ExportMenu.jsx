@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download } from 'lucide-react';
 
@@ -92,13 +93,42 @@ export default function ExportMenu({ rows = [], title = 'School records', fileNa
   const [isOpen, setIsOpen] = useState(false);
   const [exporting, setExporting] = useState('');
   const [error, setError] = useState('');
+  const [menuPosition, setMenuPosition] = useState(null);
+  const [portalTarget, setPortalTarget] = useState(null);
   const menuRef = useRef(null);
+  const dropdownRef = useRef(null);
   const baseFileName = safeFileName(fileName || title);
+
+  function calculateMenuPosition(hasError = false) {
+    const bounds = menuRef.current?.getBoundingClientRect();
+    if (!bounds) return null;
+    const menuWidth = 170;
+    const menuHeight = 132 + (hasError ? 44 : 0);
+    const left = Math.max(8, Math.min(bounds.right - menuWidth, window.innerWidth - menuWidth - 8));
+    let top = bounds.bottom + 6;
+    if (top + menuHeight > window.innerHeight - 8 && bounds.top - menuHeight - 6 >= 8) {
+      top = bounds.top - menuHeight - 6;
+    }
+    return { left, top };
+  }
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const updatePosition = () => setMenuPosition(calculateMenuPosition(Boolean(error)));
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [isOpen, error]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
     const closeOnOutsideClick = (event) => {
-      if (!menuRef.current?.contains(event.target)) setIsOpen(false);
+      if (!menuRef.current?.contains(event.target) && !dropdownRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
     };
     const closeOnEscape = (event) => {
       if (event.key === 'Escape') setIsOpen(false);
@@ -126,6 +156,7 @@ export default function ExportMenu({ rows = [], title = 'School records', fileNa
       setIsOpen(false);
     } catch (exportError) {
       setError(exportError instanceof Error ? exportError.message : 'The file could not be exported.');
+      setMenuPosition(calculateMenuPosition(true));
     } finally {
       setExporting('');
     }
@@ -139,14 +170,29 @@ export default function ExportMenu({ rows = [], title = 'School records', fileNa
         aria-haspopup="menu"
         aria-expanded={isOpen}
         disabled={disabled || Boolean(exporting) || (Array.isArray(rows) && rows.length === 0)}
-        onClick={() => { setError(''); setIsOpen((open) => !open); }}
+        onClick={() => {
+          setError('');
+          if (isOpen) {
+            setIsOpen(false);
+          } else {
+            setMenuPosition(calculateMenuPosition());
+            setPortalTarget(menuRef.current?.closest('.adm-app') || document.body);
+            setIsOpen(true);
+          }
+        }}
       >
         <Download size={15} />
         {exporting ? 'Exporting…' : 'Export'}
         <ChevronDown size={14} />
       </button>
-      {isOpen && (
-        <div className="adm-export-dropdown" role="menu" aria-label={`${title} export formats`}>
+      {isOpen && menuPosition && portalTarget && createPortal(
+        <div
+          className="adm-export-dropdown"
+          ref={dropdownRef}
+          style={{ left: `${menuPosition.left}px`, top: `${menuPosition.top}px` }}
+          role="menu"
+          aria-label={`${title} export formats`}
+        >
           {FORMATS.map((format) => (
             <button
               type="button"
@@ -159,7 +205,8 @@ export default function ExportMenu({ rows = [], title = 'School records', fileNa
             </button>
           ))}
           {error && <p className="adm-export-error" role="alert">{error}</p>}
-        </div>
+        </div>,
+        portalTarget,
       )}
     </div>
   );
