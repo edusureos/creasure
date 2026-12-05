@@ -41,7 +41,6 @@ urlpatterns = [
     path("upi/submit-utr/", SubmitUPIUTRView.as_view(), name="upi-submit-utr"),
     path("gateway/create-order/", CreateGatewayOrderView.as_view(), name="gateway-create-order"),
     path("gateway/verify/", VerifyGatewayPaymentView.as_view(), name="gateway-verify"),
-    path("gateway/create-order/", CreateGatewayOrderView.as_view(), name="gateway-create-order"),
     path("gateway/webhook/", RazorpayWebhookView.as_view(), name="gateway-webhook"),
 
     # Shared Official PDF Receipt

@@ -22,8 +22,16 @@ from .views import (
     AdminAttendanceOverviewView,
     AdminResetStudentPasswordView,
     MonthlyAttendanceRegisterView,
-    AdminBulkDeleteStudentsView,
-
+    StudentStreakAndThresholdView,
+    AttendancePolicyView,
+    SchoolHolidayListCreateView,
+    SchoolHolidayDetailView,
+    LeaveRequestListCreateView,
+    LeaveRequestActionView,
+    SubjectListCreateView,
+    SubjectAttendanceView,
+    AttendanceAnalyticsView,
+    StudentAttendanceReportPDFView,
 )
 from .bulk_views import BulkStudentEnrollmentView
 
@@ -43,7 +51,7 @@ urlpatterns = [
 
     path('admin/stats/', AdminDashboardStatsView.as_view(), name='admin-stats'),
     path('admin/students/', AdminStudentListCreateView.as_view(), name='admin-students'),
-
+    path("admin/students/bulk-delete/", AdminBulkDeleteStudentsView.as_view(), name="admin-bulk-delete-students"),
     path('admin/students/<str:username>/', AdminStudentDetailView.as_view(), name='admin-student-detail'),
     path('admin/teachers/', AdminTeacherListCreateView.as_view(), name='admin-teachers'),
     path('notices/', NoticeListCreateView.as_view(), name='notice-list-create'),
@@ -54,6 +62,16 @@ urlpatterns = [
     path('attendance/summary/', StudentAttendanceSummaryView.as_view(), name='student-attendance-summary'),
     path("attendance/overview/", AdminAttendanceOverviewView.as_view(), name="attendance-overview"),
     path("attendance/monthly-register/", MonthlyAttendanceRegisterView.as_view(), name="attendance-monthly-register"),
+    path("attendance/streak/", StudentStreakAndThresholdView.as_view(), name="attendance-streak"),
+    path("attendance/policy/", AttendancePolicyView.as_view(), name="attendance-policy"),
+    path("attendance/holidays/", SchoolHolidayListCreateView.as_view(), name="attendance-holidays"),
+    path("attendance/holidays/<int:pk>/", SchoolHolidayDetailView.as_view(), name="attendance-holiday-detail"),
+    path("attendance/leaves/", LeaveRequestListCreateView.as_view(), name="attendance-leaves"),
+    path("attendance/leaves/<int:pk>/", LeaveRequestActionView.as_view(), name="attendance-leave-action"),
+    path("attendance/subjects/", SubjectListCreateView.as_view(), name="attendance-subjects"),
+    path("attendance/subject/", SubjectAttendanceView.as_view(), name="attendance-subject-mark"),
+    path("attendance/analytics/", AttendanceAnalyticsView.as_view(), name="attendance-analytics"),
+    path("attendance/report/pdf/", StudentAttendanceReportPDFView.as_view(), name="attendance-report-pdf"),
     path('admin/export/<str:entity>/<str:file_format>/', AdminDatabaseExportView.as_view(), name='admin-database-export',),
     path('admin/bulk-files/', AdminSyncedBulkFilesView.as_view(), name='admin-bulk-files'),
 
@@ -62,6 +80,4 @@ urlpatterns = [
         AdminResetStudentPasswordView.as_view(),
         name="admin-student-reset-password",
     ),
-    path("admin/students/bulk-delete/", AdminBulkDeleteStudentsView.as_view(), name="admin-bulk-delete-students"),
-
 ]

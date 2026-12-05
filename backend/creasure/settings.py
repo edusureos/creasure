@@ -214,3 +214,26 @@ if not firebase_admin._apps:
 RAZORPAY_KEY_ID = os.environ.get('RAZORPAY_KEY_ID', '')
 RAZORPAY_KEY_SECRET = os.environ.get('RAZORPAY_KEY_SECRET', '')
 RAZORPAY_WEBHOOK_SECRET = os.environ.get('RAZORPAY_WEBHOOK_SECRET', '')
+
+# Attendance, Streak, Leave & Threshold Defaults (overridable per-school in AttendancePolicy)
+ATTENDANCE_DEFAULT_THRESHOLD = float(os.environ.get('ATTENDANCE_DEFAULT_THRESHOLD', '75.0'))
+ATTENDANCE_MAX_LEAVE_DAYS = int(os.environ.get('ATTENDANCE_MAX_LEAVE_DAYS', '2'))
+ATTENDANCE_DEFAULT_WEEKEND_DAYS = [
+    int(d.strip())
+    for d in os.environ.get('ATTENDANCE_DEFAULT_WEEKEND_DAYS', '6').split(',')
+    if d.strip().isdigit()
+]
+ATTENDANCE_DEFAULT_STREAK_MILESTONES = [
+    int(m.strip())
+    for m in os.environ.get('ATTENDANCE_DEFAULT_STREAK_MILESTONES', '7,14,30,60,100').split(',')
+    if m.strip().isdigit()
+]
+ATTENDANCE_DEFAULT_SCHOOL_NAME = os.environ.get('ATTENDANCE_DEFAULT_SCHOOL_NAME', 'CreaSure Partner School')
+ATTENDANCE_DEFAULT_RESTRICTED_FEATURES = [
+    f.strip()
+    for f in os.environ.get(
+        'ATTENDANCE_DEFAULT_RESTRICTED_FEATURES',
+        'exam_admit_card,progress_report_download,certificates',
+    ).split(',')
+    if f.strip()
+]

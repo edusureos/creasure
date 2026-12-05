@@ -409,4 +409,198 @@ class AttendanceReportsTests(APITestCase):
         self.assertEqual(reversed_range.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(invalid_percentage.status_code, status.HTTP_400_BAD_REQUEST)
 
-# Create your tests here.
+
+class AttendanceStreakLeaveAnalyticsTests(APITestCase):
+    def setUp(self):
+        import datetime
+        from .models import AttendancePolicy, SchoolHoliday, Subject
+
+        self.datetime = datetime
+        self.admin = User.objects.create_user(
+            username='1012260099',
+            password='test-password',
+            role=User.Role.SCHOOL_ADMIN,
+            school_id=101,
+        )
+        self.teacher = User.objects.create_user(
+            username='1011260099',
+            password='test-password',
+            role=User.Role.TEACHER,
+            school_id=101,
+        )
+        TeacherProfile.objects.create(
+            user=self.teacher,
+            first_name='Grace',
+            last_name='Hopper',
+            class_teacher_of='10-A',
+        )
+        self.student = User.objects.create_user(
+            username='1010260099',
+            password='test-password',
+            role=User.Role.STUDENT,
+            school_id=101,
+        )
+        StudentProfile.objects.create(
+            user=self.student,
+            first_name='Alan',
+            last_name='Turing',
+            class_grade='10',
+            section='A',
+            roll_number=1,
+        )
+        self.other_school_student = User.objects.create_user(
+            username='2020260001',
+            password='test-password',
+            role=User.Role.STUDENT,
+            school_id=202,
+        )
+        StudentProfile.objects.create(
+            user=self.other_school_student,
+            first_name='Other',
+            last_name='Student',
+            class_grade='10',
+            section='A',
+            roll_number=2,
+        )
+        AttendancePolicy.objects.create(
+            school_id=101,
+            school_name='Test Academy',
+            min_attendance_percentage=75,
+            blocking_enabled=True,
+            max_leave_days=2,
+            weekend_days=[6],
+            streak_milestones=[3, 7, 14],
+        )
+        # Mark a holiday on 2026-11-04 (Wednesday)
+        SchoolHoliday.objects.create(
+            school_id=101,
+            date=datetime.date(2026, 11, 4),
+            name='Mid-Term Break',
+            created_by=self.admin,
+        )
+        self.subject = Subject.objects.create(
+            school_id=101,
+            name='Mathematics',
+            code='MATH10',
+            class_grade='10',
+            section='A',
+            teacher=self.teacher,
+        )
+
+    def test_bulk_delete_route_not_shadowed_and_summary_validation(self):
+        self.client.force_authenticate(user=self.admin)
+        res = self.client.post(
+            '/api/users/admin/students/bulk-delete/',
+            {'usernames': ['1010260099']},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['deleted_usernames'], ['1010260099'])
+
+        # Recreate student for summary validation check
+        s2 = User.objects.create_user(
+            username='1010260098',
+            password='test-password',
+            role=User.Role.STUDENT,
+            school_id=101,
+        )
+        self.client.force_authenticate(user=s2)
+        bad_month = self.client.get('/api/users/attendance/summary/', {'month': '13', 'year': '2026'})
+        partial_param = self.client.get('/api/users/attendance/summary/', {'month': '11'})
+        self.assertEqual(bad_month.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(partial_param.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_individual_streak_skips_holiday_and_evaluates_threshold(self):
+        d = self.datetime.date
+        # Absent on Nov 2 -> streak 0; Present Nov 3, Holiday Nov 4, Present Nov 5 & 6 -> streak 3
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 2), status=Attendance.Status.ABSENT)
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 3), status=Attendance.Status.PRESENT)
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 5), status=Attendance.Status.PRESENT)
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 6), status=Attendance.Status.LATE)
+
+        self.client.force_authenticate(user=self.student)
+        res = self.client.get('/api/users/attendance/streak/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['streak']['current_streak'], 3)
+        self.assertEqual(res.data['streak']['longest_streak'], 3)
+        self.assertIn(3, res.data['streak']['achieved_milestones'])
+        self.assertEqual(res.data['streak']['next_milestone'], 7)
+        # 3/4 = 75.0% -> not blocked
+        self.assertFalse(res.data['threshold_status']['is_blocked'])
+        self.assertEqual(res.data['threshold_status']['attendance_percentage'], 75.0)
+
+        # Add another ABSENT -> 3/5 = 60.0% -> blocked
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 7), status=Attendance.Status.ABSENT)
+        res2 = self.client.get('/api/users/attendance/streak/')
+        self.assertEqual(res2.status_code, status.HTTP_200_OK)
+        self.assertTrue(res2.data['threshold_status']['is_blocked'])
+        self.assertEqual(res2.data['threshold_status']['classes_needed_to_unblock'], 3)
+        self.assertTrue(len(res2.data['threshold_status']['restricted_features']) > 0)
+
+    def test_leave_application_max_2_days_and_approval_flow(self):
+        self.client.force_authenticate(user=self.student)
+        # > 2 days rejected
+        too_long = self.client.post('/api/users/attendance/leaves/', {
+            'start_date': '2026-12-07',
+            'end_date': '2026-12-09',
+            'leave_type': 'PERSONAL',
+            'reason': 'Family trip out of town',
+        }, format='json')
+        self.assertEqual(too_long.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Valid 2-day leave
+        created = self.client.post('/api/users/attendance/leaves/', {
+            'start_date': '2026-12-07',
+            'end_date': '2026-12-08',
+            'leave_type': 'MEDICAL',
+            'reason': 'High fever and doctor rest advised',
+        }, format='json')
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED)
+        leave_id = created.data['id']
+        self.assertEqual(created.data['total_days'], 2)
+
+        # Overlapping leave rejected
+        overlap = self.client.post('/api/users/attendance/leaves/', {
+            'start_date': '2026-12-08',
+            'end_date': '2026-12-08',
+            'leave_type': 'PERSONAL',
+            'reason': 'Overlapping day request',
+        }, format='json')
+        self.assertEqual(overlap.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # Teacher approves -> syncs Attendance as MEDICAL
+        self.client.force_authenticate(user=self.teacher)
+        approved = self.client.patch(f'/api/users/attendance/leaves/{leave_id}/', {
+            'status': 'APPROVED',
+            'review_remarks': 'Get well soon',
+        }, format='json')
+        self.assertEqual(approved.status_code, status.HTTP_200_OK)
+        self.assertEqual(approved.data['status'], 'APPROVED')
+        self.assertEqual(
+            Attendance.objects.filter(student=self.student, status=Attendance.Status.MEDICAL).count(),
+            2,
+        )
+
+    def test_subject_analytics_and_pdf_report(self):
+        d = self.datetime.date
+        Attendance.objects.create(school_id=101, student=self.student, date=d(2026, 11, 10), status=Attendance.Status.PRESENT)
+
+        self.client.force_authenticate(user=self.teacher)
+        mark_subj = self.client.post('/api/users/attendance/subject/', {
+            'subject_id': self.subject.id,
+            'date': '2026-11-10',
+            'records': [{'student_id': self.student.username, 'status': 'PRESENT'}],
+        }, format='json')
+        self.assertEqual(mark_subj.status_code, status.HTTP_200_OK)
+
+        self.client.force_authenticate(user=self.student)
+        analytics = self.client.get('/api/users/attendance/analytics/')
+        self.assertEqual(analytics.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(analytics.data['monthly']), 1)
+        self.assertEqual(len(analytics.data['weekly']), 1)
+        self.assertEqual(analytics.data['subject_wise'][0]['subject_name'], 'Mathematics')
+
+        pdf_res = self.client.get('/api/users/attendance/report/pdf/')
+        self.assertEqual(pdf_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(pdf_res['Content-Type'], 'application/pdf')
+        self.assertTrue(pdf_res.content.startswith(b'%PDF'))

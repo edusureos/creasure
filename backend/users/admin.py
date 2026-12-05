@@ -1,5 +1,17 @@
 from django.contrib import admin
-from .models import User, StudentProfile, TeacherProfile, Notice, OTPStore , Attendance
+from .models import (
+    User,
+    StudentProfile,
+    TeacherProfile,
+    Notice,
+    OTPStore,
+    Attendance,
+    AttendancePolicy,
+    SchoolHoliday,
+    LeaveRequest,
+    Subject,
+    SubjectAttendance,
+)
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
@@ -31,4 +43,35 @@ class OTPStoreAdmin(admin.ModelAdmin):
 class AttendanceAdmin(admin.ModelAdmin):
     list_display = ('student', 'date', 'status', 'school_id', 'marked_by')
     list_filter = ('school_id', 'date', 'status')
-    search_fields = ('student__username',)    
+    search_fields = ('student__username',)
+
+
+@admin.register(AttendancePolicy)
+class AttendancePolicyAdmin(admin.ModelAdmin):
+    list_display = ('school_id', 'school_name', 'min_attendance_percentage', 'blocking_enabled', 'max_leave_days')
+
+
+@admin.register(SchoolHoliday)
+class SchoolHolidayAdmin(admin.ModelAdmin):
+    list_display = ('school_id', 'date', 'name')
+    list_filter = ('school_id', 'date')
+
+
+@admin.register(LeaveRequest)
+class LeaveRequestAdmin(admin.ModelAdmin):
+    list_display = ('student', 'school_id', 'start_date', 'end_date', 'leave_type', 'status')
+    list_filter = ('school_id', 'status', 'leave_type')
+    search_fields = ('student__username',)
+
+
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+    list_display = ('name', 'code', 'school_id', 'class_grade', 'section', 'teacher', 'is_active')
+    list_filter = ('school_id', 'class_grade', 'is_active')
+
+
+@admin.register(SubjectAttendance)
+class SubjectAttendanceAdmin(admin.ModelAdmin):
+    list_display = ('student', 'subject', 'date', 'status', 'school_id')
+    list_filter = ('school_id', 'date', 'status')
+    search_fields = ('student__username', 'subject__name')

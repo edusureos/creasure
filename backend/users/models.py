@@ -177,4 +177,159 @@ class StudentTemporaryPassword(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.user.username} temp credential"    
+        return f"{self.user.username} temp credential"
+
+
+def _default_attendance_threshold():
+    return settings.ATTENDANCE_DEFAULT_THRESHOLD
+
+
+def _default_max_leave_days():
+    return settings.ATTENDANCE_MAX_LEAVE_DAYS
+
+
+def _default_weekend_days():
+    return list(settings.ATTENDANCE_DEFAULT_WEEKEND_DAYS)
+
+
+def _default_streak_milestones():
+    return list(settings.ATTENDANCE_DEFAULT_STREAK_MILESTONES)
+
+
+def _default_restricted_features():
+    return list(settings.ATTENDANCE_DEFAULT_RESTRICTED_FEATURES)
+
+
+class AttendancePolicy(models.Model):
+    school_id = models.IntegerField(unique=True, db_index=True)
+    school_name = models.CharField(max_length=150, blank=True)
+    min_attendance_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=_default_attendance_threshold,
+    )
+    blocking_enabled = models.BooleanField(default=True)
+    restricted_features = models.JSONField(default=_default_restricted_features, blank=True)
+    max_leave_days = models.PositiveSmallIntegerField(default=_default_max_leave_days)
+    weekend_days = models.JSONField(default=_default_weekend_days, blank=True)
+    streak_milestones = models.JSONField(default=_default_streak_milestones, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"AttendancePolicy(school={self.school_id}, min={self.min_attendance_percentage}%)"
+
+
+class SchoolHoliday(models.Model):
+    school_id = models.IntegerField(db_index=True)
+    date = models.DateField(db_index=True)
+    name = models.CharField(max_length=120)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_holidays'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('school_id', 'date')
+        ordering = ['date']
+
+    def __str__(self):
+        return f"[{self.school_id}] {self.date} - {self.name}"
+
+
+class LeaveRequest(models.Model):
+    class Status(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        APPROVED = 'APPROVED', 'Approved'
+        REJECTED = 'REJECTED', 'Rejected'
+        CANCELLED = 'CANCELLED', 'Cancelled'
+
+    class LeaveType(models.TextChoices):
+        PERSONAL = 'PERSONAL', 'Personal'
+        MEDICAL = 'MEDICAL', 'Medical'
+        FAMILY = 'FAMILY', 'Family'
+        OTHER = 'OTHER', 'Other'
+
+    school_id = models.IntegerField(db_index=True)
+    student = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='leave_requests'
+    )
+    start_date = models.DateField()
+    end_date = models.DateField()
+    leave_type = models.CharField(
+        max_length=20, choices=LeaveType.choices, default=LeaveType.PERSONAL
+    )
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=15, choices=Status.choices, default=Status.PENDING, db_index=True
+    )
+    reviewed_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='reviewed_leaves'
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_remarks = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['school_id', 'status']),
+            models.Index(fields=['student', 'start_date', 'end_date']),
+        ]
+
+    @property
+    def total_days(self):
+        return (self.end_date - self.start_date).days + 1
+
+    def __str__(self):
+        return f"{self.student.username} | {self.start_date}..{self.end_date} | {self.status}"
+
+
+class Subject(models.Model):
+    school_id = models.IntegerField(db_index=True)
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=20, blank=True)
+    class_grade = models.CharField(max_length=10)
+    section = models.CharField(max_length=5, blank=True, default='')
+    teacher = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_subjects'
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = ('school_id', 'name', 'class_grade', 'section')
+        ordering = ['class_grade', 'section', 'name']
+
+    def __str__(self):
+        sec = f"-{self.section}" if self.section else ""
+        return f"[{self.school_id}] {self.name} ({self.class_grade}{sec})"
+
+
+class SubjectAttendance(models.Model):
+    school_id = models.IntegerField(db_index=True)
+    student = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='subject_attendance_records'
+    )
+    subject = models.ForeignKey(
+        Subject, on_delete=models.CASCADE, related_name='attendance_records'
+    )
+    date = models.DateField(db_index=True)
+    status = models.CharField(
+        max_length=10, choices=Attendance.Status.choices, default=Attendance.Status.PRESENT
+    )
+    remarks = models.CharField(max_length=255, blank=True)
+    marked_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name='marked_subject_attendances'
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('student', 'subject', 'date')
+        ordering = ['-date', 'subject__name']
+        indexes = [
+            models.Index(fields=['school_id', 'date']),
+            models.Index(fields=['student', 'subject', 'date']),
+        ]
+
+    def __str__(self):
+        return f"{self.student.username} | {self.subject.name} | {self.date} | {self.status}"

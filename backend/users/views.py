@@ -12,6 +12,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from firebase_admin import auth as firebase_auth
 from rest_framework import permissions, status
@@ -22,25 +23,55 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .export_utils import export_to_csv, export_to_excel, export_to_pdf
-from .models import Attendance, Notice, OTPStore, StudentProfile, TeacherProfile, User, StudentTemporaryPassword
+from .export_utils import (
+    export_student_attendance_report_pdf,
+    export_to_csv,
+    export_to_excel,
+    export_to_pdf,
+)
+from .models import (
+    Attendance,
+    AttendancePolicy,
+    LeaveRequest,
+    Notice,
+    OTPStore,
+    SchoolHoliday,
+    StudentProfile,
+    StudentTemporaryPassword,
+    Subject,
+    SubjectAttendance,
+    TeacherProfile,
+    User,
+)
 from .permissions import IsSchoolAdmin, IsTeacherOrSchoolAdmin
 from .serializers import (
     AdminCreateStudentSerializer,
     AdminStudentListSerializer,
     AdminTeacherSerializer,
+    AttendancePolicySerializer,
     BulkMarkAttendanceSerializer,
+    BulkSubjectAttendanceSerializer,
     CustomLoginSerializer,
     FirebaseLoginSerializer,
     FirstLoginPasswordChangeSerializer,
+    LeaveRequestCreateSerializer,
+    LeaveRequestSerializer,
+    LeaveReviewSerializer,
     NoticeSerializer,
+    SchoolHolidaySerializer,
     SendOTPSerializer,
     StudentAttendanceRecordSerializer,
+    SubjectSerializer,
     UserProfileSerializer,
     VerifyOTPAndResetPasswordSerializer,
     generate_temp_password,
 )
 from .signals import find_file_for_class, list_school_bulk_files
+from .utils import (
+    calculate_individual_streak,
+    evaluate_attendance_threshold,
+    get_school_attendance_policy,
+)
 
 
 class CustomLoginView(TokenObtainPairView):
@@ -515,7 +546,7 @@ class ClassAttendanceView(APIView):
             return Response({"detail": "class_grade query parameter is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            target_date = datetime.date.fromisoformat(date_str) if date_str else datetime.date.today()
+            target_date = datetime.date.fromisoformat(date_str) if date_str else timezone.localdate()
         except ValueError:
             return Response({"detail": "Invalid date format. Use YYYY-MM-DD."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -656,7 +687,7 @@ class AttendanceReportsView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        today = datetime.date.today()
+        today = timezone.localdate()
         start_date_value = request.query_params.get('start_date') or today.replace(day=1).isoformat()
         end_date_value = request.query_params.get('end_date') or today.isoformat()
         if (
@@ -866,8 +897,23 @@ class StudentAttendanceSummaryView(APIView):
 
         month = request.query_params.get('month')
         year = request.query_params.get('year')
+        if (month and not year) or (year and not month):
+            return Response(
+                {"detail": "Both month and year query parameters must be provided together."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if month and year:
-            qs = qs.filter(date__month=month, date__year=year)
+            try:
+                month_int = int(month)
+                year_int = int(year)
+                if not (1 <= month_int <= 12) or not (1900 <= year_int <= 2100):
+                    raise ValueError
+            except ValueError:
+                return Response(
+                    {"detail": "Invalid month or year. Month must be 1-12 and year must be a valid 4-digit year."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            qs = qs.filter(date__month=month_int, date__year=year_int)
 
         total_days = qs.count()
         present_days = qs.filter(status=Attendance.Status.PRESENT).count()
@@ -900,7 +946,7 @@ class AdminDashboardStatsView(APIView):
     @extend_schema(summary="Get Admin Dashboard summary counts including today's attendance")
     def get(self, request):
         school_id = request.user.school_id
-        today = datetime.date.today()
+        today = timezone.localdate()
 
         students_qs = StudentProfile.objects.filter(user__school_id=school_id, user__is_active=True)
         teachers_qs = User.objects.filter(school_id=school_id, role='TEACHER', is_active=True)
@@ -965,7 +1011,7 @@ class AdminDatabaseExportView(APIView):
         entity = entity.lower().strip()
         file_format = file_format.lower().strip()
         school_id = request.user.school_id
-        today_str = datetime.date.today().isoformat()
+        today_str = timezone.localdate().isoformat()
 
         if file_format not in ('csv', 'xlsx', 'pdf'):
             return Response(
@@ -1209,7 +1255,7 @@ class AdminAttendanceOverviewView(APIView):
         date_str = (request.query_params.get("date") or "").strip()
 
         try:
-            target_date = datetime.date.fromisoformat(date_str) if date_str else datetime.date.today()
+            target_date = datetime.date.fromisoformat(date_str) if date_str else timezone.localdate()
         except ValueError:
             return Response({"detail": "Invalid date format. Use YYYY-MM-DD."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -1351,7 +1397,16 @@ class MonthlyAttendanceRegisterView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        today = datetime.date.today()
+        teacher_scope = _teacher_attendance_scope(request.user)
+        if teacher_scope is not None and (
+            class_grade != teacher_scope[0]
+            or (section and teacher_scope[1] and section != teacher_scope[1])
+        ):
+            return Response({"detail": "You are not assigned to this class."}, status=status.HTTP_403_FORBIDDEN)
+        if teacher_scope is not None and teacher_scope[1]:
+            section = teacher_scope[1]
+
+        today = timezone.localdate()
         try:
             month = int(request.query_params.get("month") or today.month)
             year = int(request.query_params.get("year") or today.year)
@@ -1541,4 +1596,698 @@ class AdminBulkDeleteStudentsView(APIView):
                 "deleted_usernames": deleted_usernames,
             },
             status=status.HTTP_200_OK,
-        )        
+        )
+
+
+def _resolve_target_student(request):
+    """Resolve target student User for student self-access or scoped teacher/admin access."""
+    user = request.user
+    if user.role in [User.Role.TEACHER, User.Role.SCHOOL_ADMIN, User.Role.SUPER_ADMIN]:
+        student_id = (request.query_params.get("student_id") or "").strip()
+        if not student_id:
+            return None, Response(
+                {"detail": "student_id query param is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        target_query = User.objects.filter(
+            username=student_id,
+            school_id=user.school_id,
+            role=User.Role.STUDENT,
+        )
+        teacher_scope = _teacher_attendance_scope(user)
+        if teacher_scope is not None:
+            target_query = target_query.filter(student_profile__class_grade=teacher_scope[0])
+            if teacher_scope[1] is not None:
+                target_query = target_query.filter(student_profile__section=teacher_scope[1])
+        return get_object_or_404(target_query), None
+    return user, None
+
+
+def _build_analytics_payload(student_qs, subject_qs):
+    """Aggregate monthly, weekly, and subject-wise attendance breakdowns."""
+    monthly_map = {}
+    weekly_map = {}
+
+    for rec in student_qs.order_by("date"):
+        m_key = (rec.date.year, rec.date.month)
+        m_bucket = monthly_map.setdefault(
+            m_key,
+            {
+                "year": rec.date.year,
+                "month": rec.date.month,
+                "label": rec.date.strftime("%b %Y"),
+                "total_days": 0,
+                "present_days": 0,
+                "absent_days": 0,
+                "medical_days": 0,
+            },
+        )
+        m_bucket["total_days"] += 1
+        if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
+            m_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.ABSENT:
+            m_bucket["absent_days"] += 1
+        elif rec.status == Attendance.Status.MEDICAL:
+            m_bucket["medical_days"] += 1
+
+        iso_year, iso_week, _ = rec.date.isocalendar()
+        week_start = datetime.date.fromisocalendar(iso_year, iso_week, 1)
+        week_end = week_start + datetime.timedelta(days=6)
+        w_key = (iso_year, iso_week)
+        w_bucket = weekly_map.setdefault(
+            w_key,
+            {
+                "year": iso_year,
+                "week": iso_week,
+                "start_date": week_start.isoformat(),
+                "end_date": week_end.isoformat(),
+                "total_days": 0,
+                "present_days": 0,
+                "absent_days": 0,
+                "medical_days": 0,
+            },
+        )
+        w_bucket["total_days"] += 1
+        if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
+            w_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.ABSENT:
+            w_bucket["absent_days"] += 1
+        elif rec.status == Attendance.Status.MEDICAL:
+            w_bucket["medical_days"] += 1
+
+    monthly = []
+    for key in sorted(monthly_map.keys()):
+        item = monthly_map[key]
+        item["attendance_percentage"] = (
+            round((item["present_days"] / item["total_days"]) * 100, 1)
+            if item["total_days"]
+            else None
+        )
+        monthly.append(item)
+
+    weekly = []
+    for key in sorted(weekly_map.keys()):
+        item = weekly_map[key]
+        item["attendance_percentage"] = (
+            round((item["present_days"] / item["total_days"]) * 100, 1)
+            if item["total_days"]
+            else None
+        )
+        weekly.append(item)
+
+    subject_map = {}
+    for rec in subject_qs.select_related("subject").order_by("subject__name", "date"):
+        s_bucket = subject_map.setdefault(
+            rec.subject_id,
+            {
+                "subject_id": rec.subject_id,
+                "subject_name": rec.subject.name,
+                "code": rec.subject.code,
+                "total_classes": 0,
+                "present_days": 0,
+                "absent_days": 0,
+                "medical_days": 0,
+            },
+        )
+        s_bucket["total_classes"] += 1
+        if rec.status in (Attendance.Status.PRESENT, Attendance.Status.LATE):
+            s_bucket["present_days"] += 1
+        elif rec.status == Attendance.Status.ABSENT:
+            s_bucket["absent_days"] += 1
+        elif rec.status == Attendance.Status.MEDICAL:
+            s_bucket["medical_days"] += 1
+
+    subject_wise = []
+    for item in subject_map.values():
+        item["attendance_percentage"] = (
+            round((item["present_days"] / item["total_classes"]) * 100, 1)
+            if item["total_classes"]
+            else None
+        )
+        subject_wise.append(item)
+
+    return monthly, weekly, subject_wise
+
+
+class StudentStreakAndThresholdView(APIView):
+    """Individual student streak & threshold blocking status (no institute-wide streak)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        summary="Get individual student streak, milestones, and threshold blocking status",
+        parameters=[
+            OpenApiParameter(name="student_id", type=str, required=False, description="Required for teacher/admin"),
+        ],
+    )
+    def get(self, request):
+        target_user, err_response = _resolve_target_student(request)
+        if err_response is not None:
+            return err_response
+
+        streak = calculate_individual_streak(target_user, school_id=target_user.school_id)
+        threshold = evaluate_attendance_threshold(target_user, school_id=target_user.school_id)
+        return Response(
+            {
+                "student_id": target_user.username,
+                "streak": streak,
+                "threshold_status": threshold,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendancePolicyView(APIView):
+    """Read or update per-school attendance threshold, leave limit, and streak policy."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response(
+                {"detail": "Your account is not associated with a school."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        policy = get_school_attendance_policy(school_id)
+        policy["weekend_days"] = sorted(policy["weekend_days"])
+        holidays = SchoolHolidaySerializer(
+            SchoolHoliday.objects.filter(school_id=school_id).order_by("date"),
+            many=True,
+        ).data
+        return Response({"policy": policy, "holidays": holidays}, status=status.HTTP_200_OK)
+
+    def put(self, request):
+        return self._update_policy(request, partial=False)
+
+    def patch(self, request):
+        return self._update_policy(request, partial=True)
+
+    def _update_policy(self, request, partial):
+        if not IsSchoolAdmin().has_permission(request, self):
+            return Response(
+                {"detail": "Only school admins can update attendance policy."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response(
+                {"detail": "Your account is not associated with a school."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        policy_obj, _ = AttendancePolicy.objects.get_or_create(school_id=school_id)
+        serializer = AttendancePolicySerializer(policy_obj, data=request.data, partial=partial)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class SchoolHolidayListCreateView(APIView):
+    """List or add school holidays used in individual streak & working-day calculations."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response({"detail": "Your account is not associated with a school."}, status=status.HTTP_400_BAD_REQUEST)
+        qs = SchoolHoliday.objects.filter(school_id=school_id).order_by("date")
+        return Response(SchoolHolidaySerializer(qs, many=True).data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        if not IsSchoolAdmin().has_permission(request, self):
+            return Response({"detail": "Only school admins can manage holidays."}, status=status.HTTP_403_FORBIDDEN)
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response({"detail": "Your account is not associated with a school."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = SchoolHolidaySerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        if SchoolHoliday.objects.filter(school_id=school_id, date=serializer.validated_data["date"]).exists():
+            return Response({"detail": "A holiday already exists for this date."}, status=status.HTTP_400_BAD_REQUEST)
+        holiday = serializer.save(school_id=school_id, created_by=request.user)
+        return Response(SchoolHolidaySerializer(holiday).data, status=status.HTTP_201_CREATED)
+
+
+class SchoolHolidayDetailView(APIView):
+    permission_classes = [IsAuthenticated, IsSchoolAdmin]
+
+    def delete(self, request, pk):
+        holiday = get_object_or_404(SchoolHoliday, pk=pk, school_id=request.user.school_id)
+        holiday.delete()
+        return Response({"detail": "Holiday removed."}, status=status.HTTP_200_OK)
+
+
+class LeaveRequestListCreateView(APIView):
+    """
+    GET: Student lists own leave requests; Teacher/Admin lists scoped school leave requests.
+    POST: Student applies for leave (enforcing configurable max 2-day rule & overlap check).
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        if user.role == User.Role.STUDENT:
+            qs = LeaveRequest.objects.filter(student=user).select_related("student", "student__student_profile", "reviewed_by")
+        elif user.role in [User.Role.TEACHER, User.Role.SCHOOL_ADMIN, User.Role.SUPER_ADMIN]:
+            qs = LeaveRequest.objects.filter(school_id=user.school_id).select_related(
+                "student", "student__student_profile", "reviewed_by"
+            )
+            teacher_scope = _teacher_attendance_scope(user)
+            if teacher_scope is not None:
+                qs = qs.filter(student__student_profile__class_grade=teacher_scope[0])
+                if teacher_scope[1] is not None:
+                    qs = qs.filter(student__student_profile__section=teacher_scope[1])
+            student_id = (request.query_params.get("student_id") or "").strip()
+            if student_id:
+                qs = qs.filter(student__username=student_id)
+        else:
+            return Response({"detail": "Unauthorized role."}, status=status.HTTP_403_FORBIDDEN)
+
+        status_filter = (request.query_params.get("status") or "").strip().upper()
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+
+        return Response(LeaveRequestSerializer(qs, many=True).data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        user = request.user
+        if user.role != User.Role.STUDENT:
+            return Response(
+                {"detail": "Only students can submit leave applications."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if user.school_id is None:
+            return Response(
+                {"detail": "Your account is not associated with a school."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = LeaveRequestCreateSerializer(data=request.data, context={"student": user})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        leave = serializer.save(student=user, school_id=user.school_id)
+        return Response(LeaveRequestSerializer(leave).data, status=status.HTTP_201_CREATED)
+
+
+class LeaveRequestActionView(APIView):
+    """Approve, reject (Teacher/Admin), or cancel (Student owner) a pending leave request."""
+
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        return self._handle_action(request, pk)
+
+    def post(self, request, pk):
+        return self._handle_action(request, pk)
+
+    def _handle_action(self, request, pk):
+        user = request.user
+        leave = get_object_or_404(LeaveRequest.objects.select_related("student", "student__student_profile"), pk=pk)
+
+        serializer = LeaveReviewSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        next_status = serializer.validated_data["status"]
+        remarks = serializer.validated_data.get("review_remarks", "")
+
+        if leave.status != LeaveRequest.Status.PENDING:
+            return Response(
+                {"detail": f"Only pending leave requests can be updated (current: {leave.status})."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if user.role == User.Role.STUDENT:
+            if leave.student_id != user.id:
+                return Response({"detail": "You can only cancel your own leave request."}, status=status.HTTP_403_FORBIDDEN)
+            if next_status != LeaveRequest.Status.CANCELLED:
+                return Response({"detail": "Students can only cancel pending leave requests."}, status=status.HTTP_403_FORBIDDEN)
+            leave.status = LeaveRequest.Status.CANCELLED
+            leave.review_remarks = remarks
+            leave.save(update_fields=["status", "review_remarks", "updated_at"])
+            return Response(LeaveRequestSerializer(leave).data, status=status.HTTP_200_OK)
+
+        if user.role not in [User.Role.TEACHER, User.Role.SCHOOL_ADMIN, User.Role.SUPER_ADMIN]:
+            return Response({"detail": "Unauthorized role."}, status=status.HTTP_403_FORBIDDEN)
+
+        if leave.school_id != user.school_id:
+            return Response({"detail": "This leave request belongs to another school."}, status=status.HTTP_403_FORBIDDEN)
+
+        teacher_scope = _teacher_attendance_scope(user)
+        if teacher_scope is not None:
+            sp = getattr(leave.student, "student_profile", None)
+            if not sp or sp.class_grade != teacher_scope[0] or (
+                teacher_scope[1] is not None and sp.section != teacher_scope[1]
+            ):
+                return Response({"detail": "You are not assigned to this student's class."}, status=status.HTTP_403_FORBIDDEN)
+
+        if next_status not in (LeaveRequest.Status.APPROVED, LeaveRequest.Status.REJECTED):
+            return Response(
+                {"detail": "Reviewers must set status to APPROVED or REJECTED."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            leave.status = next_status
+            leave.reviewed_by = user
+            leave.reviewed_at = timezone.now()
+            leave.review_remarks = remarks
+            leave.save(update_fields=["status", "reviewed_by", "reviewed_at", "review_remarks", "updated_at"])
+
+            if next_status == LeaveRequest.Status.APPROVED:
+                att_status = (
+                    Attendance.Status.MEDICAL
+                    if leave.leave_type == LeaveRequest.LeaveType.MEDICAL
+                    else Attendance.Status.ABSENT
+                )
+                att_remark = f"Approved {leave.leave_type.lower()} leave"
+                if remarks:
+                    att_remark = f"{att_remark}: {remarks}"[:255]
+                cur = leave.start_date
+                while cur <= leave.end_date:
+                    Attendance.objects.update_or_create(
+                        student=leave.student,
+                        date=cur,
+                        defaults={
+                            "school_id": leave.school_id,
+                            "status": att_status,
+                            "remarks": att_remark,
+                            "marked_by": user,
+                        },
+                    )
+                    cur += datetime.timedelta(days=1)
+
+        return Response(LeaveRequestSerializer(leave).data, status=status.HTTP_200_OK)
+
+
+class SubjectListCreateView(APIView):
+    """List or create subjects for subject-wise attendance tracking."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response({"detail": "Your account is not associated with a school."}, status=status.HTTP_400_BAD_REQUEST)
+        qs = Subject.objects.filter(school_id=school_id, is_active=True).select_related("teacher")
+        class_grade = (request.query_params.get("class_grade") or "").strip()
+        section = (request.query_params.get("section") or "").strip()
+        if class_grade:
+            qs = qs.filter(class_grade=class_grade)
+        if section:
+            qs = qs.filter(Q(section=section) | Q(section=""))
+        return Response(SubjectSerializer(qs, many=True).data, status=status.HTTP_200_OK)
+
+    def post(self, request):
+        if not IsTeacherOrSchoolAdmin().has_permission(request, self):
+            return Response({"detail": "Only teachers or admins can create subjects."}, status=status.HTTP_403_FORBIDDEN)
+        school_id = request.user.school_id
+        if school_id is None:
+            return Response({"detail": "Your account is not associated with a school."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = SubjectSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        teacher_scope = _teacher_attendance_scope(request.user)
+        if teacher_scope is not None:
+            cg = serializer.validated_data["class_grade"]
+            sec = serializer.validated_data.get("section", "")
+            if cg != teacher_scope[0] or (sec and teacher_scope[1] and sec != teacher_scope[1]):
+                return Response({"detail": "You are not assigned to this class."}, status=status.HTTP_403_FORBIDDEN)
+        if Subject.objects.filter(
+            school_id=school_id,
+            name=serializer.validated_data["name"],
+            class_grade=serializer.validated_data["class_grade"],
+            section=serializer.validated_data.get("section", ""),
+        ).exists():
+            return Response({"detail": "This subject already exists for the selected class."}, status=status.HTTP_400_BAD_REQUEST)
+        subject = serializer.save(
+            school_id=school_id,
+            teacher=request.user if request.user.role == User.Role.TEACHER else None,
+        )
+        return Response(SubjectSerializer(subject).data, status=status.HTTP_201_CREATED)
+
+
+class SubjectAttendanceView(APIView):
+    """GET/POST subject-wise attendance roll call for a subject and date."""
+
+    permission_classes = [IsAuthenticated, IsTeacherOrSchoolAdmin]
+
+    def get(self, request):
+        subject_id = request.query_params.get("subject_id")
+        date_str = request.query_params.get("date")
+        if not subject_id:
+            return Response({"detail": "subject_id query parameter is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            target_date = datetime.date.fromisoformat(date_str) if date_str else timezone.localdate()
+        except ValueError:
+            return Response({"detail": "Invalid date format. Use YYYY-MM-DD."}, status=status.HTTP_400_BAD_REQUEST)
+
+        subject = get_object_or_404(Subject, pk=subject_id, school_id=request.user.school_id, is_active=True)
+        teacher_scope = _teacher_attendance_scope(request.user)
+        if teacher_scope is not None and (
+            subject.class_grade != teacher_scope[0]
+            or (subject.section and teacher_scope[1] and subject.section != teacher_scope[1])
+        ):
+            return Response({"detail": "You are not assigned to this subject's class."}, status=status.HTTP_403_FORBIDDEN)
+
+        students_qs = StudentProfile.objects.select_related("user").filter(
+            user__school_id=request.user.school_id,
+            user__is_active=True,
+            class_grade=subject.class_grade,
+        )
+        if subject.section:
+            students_qs = students_qs.filter(section=subject.section)
+        students_qs = students_qs.order_by("roll_number", "first_name")
+
+        existing = {
+            rec.student_id: rec
+            for rec in SubjectAttendance.objects.filter(
+                school_id=request.user.school_id,
+                subject=subject,
+                date=target_date,
+            )
+        }
+        students = []
+        for sp in students_qs:
+            att = existing.get(sp.user_id)
+            students.append({
+                "student_id": sp.user.username,
+                "roll_number": sp.roll_number,
+                "name": f"{sp.first_name} {sp.last_name}".strip(),
+                "status": att.status if att else "UNMARKED",
+                "remarks": att.remarks if att else "",
+            })
+
+        return Response(
+            {
+                "subject": SubjectSerializer(subject).data,
+                "date": target_date.isoformat(),
+                "total_students": len(students),
+                "students": students,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request):
+        serializer = BulkSubjectAttendanceSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        subject = get_object_or_404(
+            Subject,
+            pk=serializer.validated_data["subject_id"],
+            school_id=request.user.school_id,
+            is_active=True,
+        )
+        teacher_scope = _teacher_attendance_scope(request.user)
+        if teacher_scope is not None and (
+            subject.class_grade != teacher_scope[0]
+            or (subject.section and teacher_scope[1] and subject.section != teacher_scope[1])
+        ):
+            return Response({"detail": "You are not assigned to this subject's class."}, status=status.HTTP_403_FORBIDDEN)
+
+        target_date = serializer.validated_data["date"]
+        records = serializer.validated_data["records"]
+        student_usernames = [item["student_id"] for item in records]
+        student_filters = {
+            "username__in": student_usernames,
+            "school_id": request.user.school_id,
+            "role": User.Role.STUDENT,
+            "student_profile__class_grade": subject.class_grade,
+        }
+        if subject.section:
+            student_filters["student_profile__section"] = subject.section
+        valid_students = {u.username: u for u in User.objects.filter(**student_filters)}
+        if any(sid not in valid_students for sid in student_usernames):
+            return Response(
+                {"detail": "One or more students are outside this subject's class or school."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            for item in records:
+                SubjectAttendance.objects.update_or_create(
+                    student=valid_students[item["student_id"]],
+                    subject=subject,
+                    date=target_date,
+                    defaults={
+                        "school_id": request.user.school_id,
+                        "status": item["status"],
+                        "remarks": item.get("remarks", ""),
+                        "marked_by": request.user,
+                    },
+                )
+
+        return Response(
+            {
+                "detail": f"Subject attendance saved for {len(records)} students.",
+                "subject_id": subject.id,
+                "date": target_date.isoformat(),
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AttendanceAnalyticsView(APIView):
+    """Monthly, weekly, and subject-wise attendance analytics for student or scoped class/school."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        start_str = (request.query_params.get("start_date") or "").strip()
+        end_str = (request.query_params.get("end_date") or "").strip()
+        try:
+            start_date = datetime.date.fromisoformat(start_str) if start_str else None
+            end_date = datetime.date.fromisoformat(end_str) if end_str else None
+        except ValueError:
+            return Response({"detail": "Dates must use YYYY-MM-DD format."}, status=status.HTTP_400_BAD_REQUEST)
+        if start_date and end_date and start_date > end_date:
+            return Response({"detail": "start_date must not be after end_date."}, status=status.HTTP_400_BAD_REQUEST)
+
+        student_id = (request.query_params.get("student_id") or "").strip()
+        if user.role == User.Role.STUDENT or student_id:
+            target_user, err_response = _resolve_target_student(request)
+            if err_response is not None:
+                return err_response
+            att_qs = Attendance.objects.filter(student=target_user)
+            subj_qs = SubjectAttendance.objects.filter(student=target_user)
+            scope_id = target_user.username
+        else:
+            att_qs = Attendance.objects.filter(school_id=user.school_id, student__is_active=True)
+            subj_qs = SubjectAttendance.objects.filter(school_id=user.school_id, student__is_active=True)
+            teacher_scope = _teacher_attendance_scope(user)
+            if teacher_scope is not None:
+                att_qs = att_qs.filter(student__student_profile__class_grade=teacher_scope[0])
+                subj_qs = subj_qs.filter(student__student_profile__class_grade=teacher_scope[0])
+                if teacher_scope[1] is not None:
+                    att_qs = att_qs.filter(student__student_profile__section=teacher_scope[1])
+                    subj_qs = subj_qs.filter(student__student_profile__section=teacher_scope[1])
+            scope_id = None
+
+        if start_date:
+            att_qs = att_qs.filter(date__gte=start_date)
+            subj_qs = subj_qs.filter(date__gte=start_date)
+        if end_date:
+            att_qs = att_qs.filter(date__lte=end_date)
+            subj_qs = subj_qs.filter(date__lte=end_date)
+
+        monthly, weekly, subject_wise = _build_analytics_payload(att_qs, subj_qs)
+        return Response(
+            {
+                "student_id": scope_id,
+                "filters": {
+                    "start_date": start_date.isoformat() if start_date else None,
+                    "end_date": end_date.isoformat() if end_date else None,
+                },
+                "monthly": monthly,
+                "weekly": weekly,
+                "subject_wise": subject_wise,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class StudentAttendanceReportPDFView(APIView):
+    """Download official A4 PDF attendance report for a student."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        target_user, err_response = _resolve_target_student(request)
+        if err_response is not None:
+            return err_response
+
+        start_str = (request.query_params.get("start_date") or "").strip()
+        end_str = (request.query_params.get("end_date") or "").strip()
+        try:
+            start_date = datetime.date.fromisoformat(start_str) if start_str else None
+            end_date = datetime.date.fromisoformat(end_str) if end_str else None
+        except ValueError:
+            return Response({"detail": "Dates must use YYYY-MM-DD format."}, status=status.HTTP_400_BAD_REQUEST)
+        if start_date and end_date and start_date > end_date:
+            return Response({"detail": "start_date must not be after end_date."}, status=status.HTTP_400_BAD_REQUEST)
+
+        att_qs = Attendance.objects.filter(student=target_user)
+        subj_qs = SubjectAttendance.objects.filter(student=target_user)
+        if start_date:
+            att_qs = att_qs.filter(date__gte=start_date)
+            subj_qs = subj_qs.filter(date__gte=start_date)
+        if end_date:
+            att_qs = att_qs.filter(date__lte=end_date)
+            subj_qs = subj_qs.filter(date__lte=end_date)
+
+        total_days = att_qs.count()
+        present_days = att_qs.filter(status__in=[Attendance.Status.PRESENT, Attendance.Status.LATE]).count()
+        absent_days = att_qs.filter(status=Attendance.Status.ABSENT).count()
+        medical_days = att_qs.filter(status=Attendance.Status.MEDICAL).count()
+        pct = round((present_days / total_days) * 100, 1) if total_days else None
+
+        monthly, _, subject_wise = _build_analytics_payload(att_qs, subj_qs)
+        streak = calculate_individual_streak(target_user, school_id=target_user.school_id)
+        threshold = evaluate_attendance_threshold(target_user, school_id=target_user.school_id)
+        policy = get_school_attendance_policy(target_user.school_id)
+
+        sp = getattr(target_user, "student_profile", None)
+        class_label = (
+            f"{sp.class_grade} - {sp.section}"
+            if sp and sp.class_grade and sp.section
+            else (sp.class_grade if sp and sp.class_grade else "—")
+        )
+        period_label = (
+            f"{start_date.isoformat()} to {end_date.isoformat()}"
+            if start_date and end_date
+            else (f"From {start_date.isoformat()}" if start_date else (f"Up to {end_date.isoformat()}" if end_date else "All Recorded Dates"))
+        )
+        today_str = timezone.localdate().isoformat()
+        student_info = {
+            "student_id": target_user.username,
+            "name": f"{sp.first_name} {sp.last_name}".strip() if sp else target_user.username,
+            "class_label": class_label,
+            "roll_number": sp.roll_number if sp else None,
+            "period": period_label,
+            "generated_on": today_str,
+        }
+        summary = {
+            "total_days": total_days,
+            "present_days": present_days,
+            "absent_days": absent_days,
+            "medical_days": medical_days,
+            "attendance_percentage": pct,
+        }
+        filename = f"creasure_attendance_report_{target_user.username}_{today_str}"
+        return export_student_attendance_report_pdf(
+            filename=filename,
+            school_name=policy["school_name"],
+            school_id=target_user.school_id,
+            student_info=student_info,
+            summary=summary,
+            streak=streak,
+            threshold=threshold,
+            monthly_rows=monthly,
+            subject_rows=subject_wise,
+        )
