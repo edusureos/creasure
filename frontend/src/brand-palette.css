@@ -1,16 +1,19 @@
 :root {
-  --palette-pink: #ffa2cf;
-  --palette-red: #a53641;
-  --palette-brown: #5d312d;
-  --palette-coral: #d95242;
-  --palette-orange: #f9b14a;
-  --palette-cream: #fff0b1;
-  --palette-green: #50a870;
-  --palette-blush: #efe8e6;
+  --palette-pink: #FFA2B6;
+  --palette-red: #E43D12;
+  --palette-brown: #282525;
+  --palette-coral: #D6536D;
+  --palette-orange: #EFB11D;
+  --palette-cream: #EBE9E1;
+  --palette-green: #D6536D;
+  --palette-blush: #EBE9E1;
   --palette-white: #fff;
-  --palette-violet: #5b5a76;
-  --palette-ink: #1d1f26;
-  --font-calligraphy: "Segoe Script", "Lucida Calligraphy", "Brush Script MT", cursive;
+  --palette-violet: #fff;
+  --palette-ink: #282525;
+  --palette-text: #282525;
+  --palette-on-dark: #fff;
+  --palette-card-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M150 70 C95 50 55 100 105 165 C25 175 15 245 115 280 C15 310 15 380 115 410 C15 440 15 510 115 540 C15 570 20 645 115 670 C30 710 45 780 135 800 C55 860 95 930 175 875 C195 970 285 970 310 875 C335 970 425 970 450 875 C475 970 565 970 590 875 C615 970 705 970 730 875 C780 950 865 920 830 845 C930 875 970 800 875 755 C980 735 980 660 875 625 C985 595 985 515 875 485 C985 455 985 375 875 345 C980 310 980 235 875 205 C965 140 925 65 840 110 C835 15 745 15 720 110 C695 10 605 10 580 110 C555 10 465 10 440 110 C415 10 325 10 300 110 C255 35 180 25 150 70 Z'/%3E%3C/svg%3E");
+  --font-calligraphy: "Segoe UI", Arial, sans-serif;
 }
 
 html,
@@ -20,19 +23,37 @@ body,
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 12% 8%, rgb(91 90 118 / 24%), transparent 35%),
-    radial-gradient(ellipse at 88% 26%, rgb(80 168 112 / 14%), transparent 30%),
-    var(--palette-violet);
-  color: var(--palette-blush);
+  background: var(--palette-white);
+  color: var(--palette-text);
 }
 
 body.company-site-page {
-  background:
-    radial-gradient(ellipse at 12% 8%, rgb(91 90 118 / 24%), transparent 35%),
-    radial-gradient(ellipse at 88% 26%, rgb(80 168 112 / 14%), transparent 30%),
-    var(--palette-violet);
-  color: var(--palette-blush);
+  background: var(--palette-white);
+  color: var(--palette-text);
+}
+
+.christmas-login-scene,
+.christmas-login-scene > div,
+.christmas-login-scene > section {
+  background-color: var(--palette-white) !important;
+  background-image: none !important;
+  color: var(--palette-text);
+}
+
+.clay-login-card {
+  border-color: var(--palette-pink);
+  background: var(--palette-white);
+  color: var(--palette-text);
+}
+
+.clay-login-card h1 {
+  color: var(--palette-text) !important;
+}
+
+.clay-login-card button[type="submit"] {
+  border-color: var(--palette-red);
+  background: var(--palette-red);
+  color: var(--palette-on-dark) !important;
 }
 
 ::selection {
@@ -45,56 +66,61 @@ body.company-site-page {
   --ct-bg-soft: var(--palette-violet);
   --ct-panel: var(--palette-blush);
   --ct-panel-raised: var(--palette-cream);
-  --ct-border: rgb(255 162 207 / 38%);
+  --ct-border: rgb(255 162 182 / 38%);
   --ct-border-strong: var(--palette-pink);
-  --ct-text: var(--palette-blush);
-  --ct-muted: var(--palette-cream);
+  --ct-text: var(--palette-text);
+  --ct-muted: var(--palette-text);
   --ct-dim: var(--palette-pink);
   --ct-blue: var(--palette-green);
   --ct-blue-dark: var(--palette-brown);
   --ct-cyan: var(--palette-orange);
   --ct-violet: var(--palette-pink);
-  background:
-    radial-gradient(ellipse at 14% 12%, rgb(91 90 118 / 30%), transparent 28%),
-    radial-gradient(ellipse at 85% 22%, rgb(80 168 112 / 15%), transparent 26%),
-    transparent;
-  color: var(--palette-blush);
+  background: var(--palette-white);
+  color: var(--palette-text);
 }
 
 .ct-site :is(h1, h2, h3, h4, .ct-universe-card strong, .ct-team-card h3) {
-  color: var(--palette-cream);
+  color: var(--palette-text);
   font-family: var(--font-calligraphy);
   font-weight: 600;
   letter-spacing: 0;
-  text-shadow: 1px 2px 0 rgb(93 49 45 / 70%);
+  text-shadow: none;
 }
 
 .ct-site .ct-header {
-  border-bottom: 1px solid rgb(255 162 207 / 55%);
-  background: rgb(29 31 38 / 92%);
-  box-shadow: 0 8px 32px rgb(29 31 38 / 45%);
+  border-bottom: 1px solid rgb(255 162 182 / 55%);
+  background: rgb(228 61 18 / 92%);
+  box-shadow: 0 8px 32px rgb(228 61 18 / 45%);
+  color: var(--palette-on-dark);
+}
+
+.ct-site .ct-header :is(a, button, span, svg) {
+  color: var(--palette-on-dark);
 }
 
 .ct-site .ct-brand-logo {
-  filter: drop-shadow(0 0 12px rgb(255 162 207 / 24%));
+  filter: drop-shadow(0 0 12px rgb(255 162 182 / 24%));
 }
 
 .ct-site .ct-nav > a:not(.ct-nav-portal),
-.ct-site .ct-nav > a[aria-current="page"],
+.ct-site .ct-nav > a[aria-current="page"] {
+  color: var(--palette-on-dark);
+}
+
 .ct-site .ct-text-link,
 .ct-site .ct-eyebrow,
 .ct-site .ct-section-index,
 .ct-site .ct-section-topline > span,
 .ct-site .ct-hero-meta,
 .ct-site .ct-hero-bottom {
-  color: var(--palette-cream);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-nav > a:not(.ct-nav-portal):hover,
 .ct-site .ct-nav > a:not(.ct-nav-portal):focus-visible {
   border-color: var(--palette-pink);
-  background: rgb(255 162 207 / 14%);
-  color: var(--palette-pink);
+  background: rgb(255 162 182 / 14%);
+  color: var(--palette-on-dark);
 }
 
 .ct-site .ct-hero,
@@ -105,16 +131,17 @@ body.company-site-page {
 .ct-site .ct-founder-note,
 .ct-site .ct-footer,
 .ct-site .ct-section {
-  border-color: rgb(255 162 207 / 24%);
+  border-color: rgb(255 162 182 / 24%);
   background-color: transparent;
   color: var(--palette-blush);
 }
 
 .ct-site .ct-hero {
   background-image:
-    radial-gradient(ellipse at 80% 34%, rgb(80 168 112 / 18%), transparent 38%),
-    radial-gradient(ellipse at 24% 82%, rgb(255 162 207 / 12%), transparent 32%),
-    linear-gradient(160deg, var(--palette-violet), var(--palette-ink));
+    radial-gradient(ellipse at 80% 34%, rgb(255 162 182 / 14%), transparent 38%),
+    radial-gradient(ellipse at 24% 82%, rgb(239 177 29 / 10%), transparent 32%),
+    linear-gradient(160deg, var(--palette-white), var(--palette-white));
+  color: var(--palette-text);
 }
 
 .ct-site .ct-hero-product-overview {
@@ -128,14 +155,14 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 3rem 1rem 3rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 28%), transparent 34%),
-    radial-gradient(circle at 0 100%, rgb(80 168 112 / 18%), transparent 40%),
-    linear-gradient(145deg, var(--palette-violet), var(--palette-ink));
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 28%), transparent 34%),
+    radial-gradient(circle at 0 100%, rgb(214 83 109 / 12%), transparent 40%),
+    linear-gradient(145deg, var(--palette-white), var(--palette-cream));
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 7px rgb(255 162 207 / 13%),
-    0 28px 64px rgb(29 31 38 / 34%);
-  color: var(--palette-cream);
+    0 0 0 7px rgb(255 162 182 / 13%),
+    0 28px 64px rgb(228 61 18 / 34%);
+  color: var(--palette-text);
   transform: perspective(1100px) rotateY(-5deg) rotateX(2deg);
   transition: transform .35s ease, box-shadow .35s ease;
 }
@@ -143,8 +170,8 @@ body.company-site-page {
 .ct-site .ct-hero-product-overview:hover {
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 8px rgb(255 162 207 / 18%),
-    0 30px 72px rgb(29 31 38 / 40%);
+    0 0 0 8px rgb(255 162 182 / 18%),
+    0 30px 72px rgb(228 61 18 / 40%);
   transform: perspective(1100px) rotateY(0) rotateX(0) translateY(-4px);
 }
 
@@ -179,7 +206,7 @@ body.company-site-page {
 
 .ct-site .ct-hero-product-heading h2 {
   margin-top: 2px;
-  color: var(--palette-cream);
+  color: var(--palette-text);
   font-family: var(--font-calligraphy);
   font-size: clamp(20px, 2.2vw, 28px);
 }
@@ -190,10 +217,10 @@ body.company-site-page {
   gap: 7px;
   margin-left: auto;
   padding: 7px 11px;
-  border: 1px solid rgb(255 240 177 / 50%);
+  border: 1px solid rgb(235 233 225 / 50%);
   border-radius: 999px;
-  background: rgb(80 168 112 / 18%);
-  color: var(--palette-cream);
+  background: rgb(214 83 109 / 18%);
+  color: var(--palette-text);
   font-size: 9px;
   white-space: nowrap;
 }
@@ -203,12 +230,12 @@ body.company-site-page {
   height: 7px;
   border-radius: 50%;
   background: var(--palette-green);
-  box-shadow: 0 0 0 3px rgb(80 168 112 / 22%);
+  box-shadow: 0 0 0 3px rgb(214 83 109 / 22%);
 }
 
 .ct-site .ct-hero-product-intro {
   max-width: 400px;
-  color: var(--palette-blush);
+  color: var(--palette-text);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -228,9 +255,9 @@ body.company-site-page {
   border: 1px solid var(--palette-pink);
   border-radius: 1.4rem .55rem 1.4rem .55rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 30%), transparent 45%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 30%), transparent 45%),
     var(--palette-blush);
-  box-shadow: 0 4px 0 rgb(93 49 45 / 72%);
+  box-shadow: 0 4px 0 rgb(228 61 18 / 72%);
   color: var(--palette-brown);
   transition: transform .2s ease, box-shadow .2s ease;
 }
@@ -270,13 +297,13 @@ body.company-site-page {
   justify-content: space-between;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid rgb(255 162 207 / 38%);
-  color: var(--palette-cream);
+  border-top: 1px solid rgb(255 162 182 / 38%);
+  color: var(--palette-text);
   font-size: 10px;
 }
 
 .ct-site .ct-hero-product-footer small {
-  color: var(--palette-pink);
+  color: var(--palette-red);
   text-align: right;
 }
 
@@ -288,12 +315,12 @@ body.company-site-page {
 .ct-site .ct-updates-inner h2,
 .ct-site .ct-founder-note h2,
 .ct-site .ct-genesis-heading h2 {
-  color: var(--palette-cream);
+  color: var(--palette-text);
   font-family: var(--font-calligraphy);
 }
 
 .ct-site :is(.ct-hero-copy > p, .ct-section-heading > p, .ct-intro-main > p, .ct-about-hero-copy > p, .ct-product-copy > p, .ct-updates-inner > p, .ct-final-cta > p, .ct-founder-note > p, .ct-page-intro > p) {
-  color: var(--palette-blush);
+  color: var(--palette-text);
 }
 
 .ct-site :is(.ct-universe-card, .ct-team-card, .ct-value-card, .ct-empty-update, .ct-service-card, .ct-product-module, .ct-project-card, .ct-lab-status-card, .ct-studio-form, .ct-studio-output, .ct-careers-status, .ct-collab-card, .ct-news-empty, .ct-contact-method, .ct-product-update, .ct-project-status-grid > div, .ct-intro-aside, .ct-process-card) {
@@ -302,13 +329,33 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 40%), transparent 32%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 40%), transparent 32%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(93 49 45 / 75%),
-    0 0 0 5px rgb(255 162 207 / 12%),
-    0 18px 40px rgb(29 31 38 / 42%);
+    0 0 0 1px rgb(228 61 18 / 75%),
+    0 0 0 5px rgb(255 162 182 / 12%),
+    0 18px 40px rgb(228 61 18 / 42%);
   color: var(--palette-brown);
+}
+
+.ct-site .ct-universe-card > a {
+  border-color: var(--palette-pink);
+  background:
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 24%), transparent 36%),
+    linear-gradient(145deg, var(--palette-white), var(--palette-cream));
+  box-shadow: 0 0 0 1px var(--palette-red), 0 12px 28px rgb(228 61 18 / 14%);
+}
+
+.ct-site .ct-universe-card > a::after {
+  border-color: rgb(214 83 109 / 30%);
+}
+
+.ct-site .ct-universe-card > a:hover {
+  border-color: var(--palette-pink);
+  background:
+    radial-gradient(circle at 100% 0, rgb(239 177 29 / 18%), transparent 38%),
+    linear-gradient(145deg, var(--palette-white), var(--palette-cream));
+  box-shadow: 0 0 0 1px var(--palette-red), 0 8px 20px rgb(228 61 18 / 16%);
 }
 
 .ct-site :is(.ct-universe-card, .ct-team-card, .ct-value-card, .ct-empty-update, .ct-service-card, .ct-product-module, .ct-project-card, .ct-lab-status-card, .ct-studio-form, .ct-studio-output, .ct-careers-status, .ct-collab-card, .ct-news-empty, .ct-contact-method, .ct-product-update, .ct-project-status-grid > div, .ct-intro-aside, .ct-process-card) h2,
@@ -325,8 +372,8 @@ body.company-site-page {
 .ct-site .ct-nav-portal {
   border: 1.5px solid var(--palette-cream);
   border-radius: 1.5rem .55rem 1.5rem .55rem;
-  background: linear-gradient(135deg, var(--palette-green), #50a870);
-  box-shadow: 3px 4px 0 var(--palette-brown), 0 0 0 3px rgb(255 162 207 / 20%);
+  background: linear-gradient(135deg, var(--palette-green), #D6536D);
+  box-shadow: 3px 4px 0 var(--palette-brown), 0 0 0 3px rgb(255 162 182 / 20%);
   color: var(--palette-ink) !important;
 }
 
@@ -338,20 +385,20 @@ body.company-site-page {
 
 .ct-site .ct-footer {
   background:
-    radial-gradient(ellipse at 90% 15%, rgb(91 90 118 / 40%), transparent 35%),
+    radial-gradient(ellipse at 90% 15%, rgb(214 83 109 / 40%), transparent 35%),
     var(--palette-violet);
-  color: var(--palette-cream);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-footer :is(p, a, strong, span) {
-  color: var(--palette-cream);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-hero-backdrop {
   opacity: .24;
   background-image:
-    linear-gradient(rgb(255 162 207 / 12%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 162 207 / 12%) 1px, transparent 1px);
+    linear-gradient(rgb(255 162 182 / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 162 182 / 12%) 1px, transparent 1px);
 }
 
 .ct-site .ct-ambient-star {
@@ -380,30 +427,28 @@ body.company-site-page {
 }
 
 .adm-app {
-  --adm-navy: var(--palette-cream);
+  --adm-navy: var(--palette-text);
   --adm-green: var(--palette-green);
   --adm-green-dark: var(--palette-brown);
   --adm-green-soft: var(--palette-cream);
-  --adm-text: var(--palette-blush);
-  --adm-muted: var(--palette-cream);
+  --adm-text: var(--palette-text);
+  --adm-muted: var(--palette-text);
   --adm-border: var(--palette-violet);
-  background:
-    radial-gradient(ellipse at 88% 8%, rgb(80 168 112 / 13%), transparent 30%),
-    var(--palette-violet);
-  color: var(--palette-blush);
+  background: var(--palette-white);
+  color: var(--palette-text);
 }
 
 .adm-app :is(h1, h2, h3, .adm-card-heading h2, .adm-table-toolbar h2, .adm-page-heading h1) {
-  color: var(--palette-cream);
+  color: var(--palette-text);
   font-family: var(--font-calligraphy);
   font-weight: 600;
 }
 
 .adm-app .adm-sidebar,
 .adm-app .adm-topbar {
-  border-color: rgb(255 162 207 / 56%);
+  border-color: rgb(255 162 182 / 56%);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 35%), transparent 40%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 35%), transparent 40%),
     var(--palette-blush);
   color: var(--palette-brown);
 }
@@ -415,19 +460,19 @@ body.company-site-page {
 
 .adm-app .adm-content {
   background: transparent;
-  color: var(--palette-blush);
+  color: var(--palette-text);
 }
 
 .adm-app :is(.adm-card, .adm-table-card, .adm-metric-card, .adm-shortcut-card, .adm-dashboard-notices, .adm-auth-card, .adm-dialog, .adm-modal, .fee-struct-card, .fee-types-table, .fee-feature-card, .fee-detail-stat-card) {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 38%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 34%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(93 49 45 / 75%),
-    0 0 0 5px rgb(255 162 207 / 12%),
-    0 18px 36px rgb(29 31 38 / 36%);
+    0 0 0 1px rgb(228 61 18 / 75%),
+    0 0 0 5px rgb(255 162 182 / 12%),
+    0 18px 36px rgb(228 61 18 / 36%);
   color: var(--palette-brown);
 }
 
@@ -438,21 +483,21 @@ body.company-site-page {
 .adm-app .adm-dashboard-notices {
   background-color: var(--palette-blush) !important;
   background-image:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 38%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 34%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream)) !important;
 }
 
 .adm-app .adm-metric-card:nth-child(3n + 2),
 .adm-app .adm-shortcut-card:nth-child(3n + 2) {
   background-image:
-    radial-gradient(circle at 100% 0, rgb(80 168 112 / 28%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(214 83 109 / 28%), transparent 34%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush)) !important;
 }
 
 .adm-app .adm-metric-card:nth-child(3n),
 .adm-app .adm-shortcut-card:nth-child(3n) {
   background-image:
-    radial-gradient(circle at 100% 0, rgb(249 177 74 / 32%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(239 177 29 / 32%), transparent 34%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush)) !important;
 }
 
@@ -462,7 +507,7 @@ body.company-site-page {
 
 .adm-app :is(.adm-button:not(.adm-button-outline), .adm-button-primary, .fee-primary-button, .fee-struct-primary, .fee-modal-save-btn, .fee-assign-btn) {
   border-color: var(--palette-cream);
-  background: linear-gradient(135deg, var(--palette-green), #50a870);
+  background: linear-gradient(135deg, var(--palette-green), #D6536D);
   box-shadow: 3px 4px 0 var(--palette-brown);
   color: var(--palette-ink);
 }
@@ -492,29 +537,26 @@ body.company-site-page {
 }
 
 .adm-app .adm-table-scroll tbody tr:hover {
-  background: rgb(255 162 207 / 34%);
+  background: rgb(255 162 182 / 34%);
 }
 
 .adm-app :is(.adm-page-heading h1, .adm-page-heading p, .fee-module-heading h1, .fee-module-heading p) {
-  color: var(--palette-cream);
+  color: var(--palette-text);
 }
 
 .creasure-portal {
-  background:
-    radial-gradient(ellipse at 14% 8%, rgb(91 90 118 / 30%), transparent 31%),
-    radial-gradient(ellipse at 90% 24%, rgb(80 168 112 / 12%), transparent 28%),
-    var(--palette-violet) !important;
-  color: var(--palette-blush);
+  background: var(--palette-white) !important;
+  color: var(--palette-text);
 }
 
 .creasure-portal > header,
 .creasure-portal aside[aria-label] {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 38%), transparent 38%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 38%),
     var(--palette-blush);
   color: var(--palette-brown);
-  box-shadow: 0 8px 24px rgb(29 31 38 / 32%);
+  box-shadow: 0 8px 24px rgb(228 61 18 / 32%);
 }
 
 .creasure-portal > header *,
@@ -529,12 +571,12 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 36%), transparent 36%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 36%), transparent 36%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(93 49 45 / 75%),
-    0 0 0 5px rgb(255 162 207 / 12%),
-    0 14px 32px rgb(29 31 38 / 30%);
+    0 0 0 1px rgb(228 61 18 / 75%),
+    0 0 0 5px rgb(255 162 182 / 12%),
+    0 14px 32px rgb(228 61 18 / 30%);
   color: var(--palette-brown);
 }
 
@@ -561,7 +603,7 @@ body.company-site-page {
 .creasure-portal [class*="text-gray-"],
 .creasure-portal [class*="text-blue-"],
 .creasure-portal [class*="text-pla-"] {
-  color: var(--palette-blush) !important;
+  color: var(--palette-text) !important;
 }
 
 .creasure-portal [class*="bg-red-"],
@@ -576,8 +618,8 @@ body.company-site-page {
 .creasure-portal button[class*="bg-"],
 .creasure-portal a[class*="bg-"] {
   border-radius: 1.35rem .55rem 1.35rem .55rem;
-  background: var(--palette-green);
-  color: var(--palette-ink) !important;
+  background: var(--palette-red);
+  color: var(--palette-cream) !important;
 }
 
 .creasure-portal button[class*="bg-red-"],
@@ -593,13 +635,13 @@ body.company-site-page {
 }
 
 .creasure-portal .creasure-modal-backdrop {
-  background: rgb(29 31 38 / 82%);
+  background: rgb(228 61 18 / 82%);
 }
 
 .creasure-portal .creasure-modal-panel {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 34%), transparent 35%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 34%), transparent 35%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   color: var(--palette-brown);
 }
@@ -639,21 +681,21 @@ body.company-site-page {
 .ct-site .ct-idea-studio-preview {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 85% 12%, rgb(255 162 207 / 28%), transparent 32%),
-    radial-gradient(circle at 16% 85%, rgb(80 168 112 / 18%), transparent 36%),
+    radial-gradient(circle at 85% 12%, rgb(255 162 182 / 28%), transparent 32%),
+    radial-gradient(circle at 16% 85%, rgb(214 83 109 / 18%), transparent 36%),
     var(--palette-violet);
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 6px rgb(255 162 207 / 12%),
-    0 24px 60px rgb(29 31 38 / 55%);
-  color: var(--palette-cream);
+    0 0 0 6px rgb(255 162 182 / 12%),
+    0 24px 60px rgb(228 61 18 / 55%);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-genesis :is(h1, h2, h3, p, span, strong),
 .ct-site .ct-portal-preview :is(h1, h2, h3, p, span, strong),
 .ct-site .ct-project-visual :is(h1, h2, h3, p, span, strong),
 .ct-site .ct-services-showcase-scene :is(h1, h2, h3, p, span, strong) {
-  color: var(--palette-cream);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-genesis::before,
@@ -674,9 +716,9 @@ body.company-site-page {
 .ct-site .ct-preview-greeting,
 .ct-site .ct-preview-chart,
 .ct-site .ct-preview-sidebar {
-  border-color: rgb(255 162 207 / 56%);
-  background: rgb(29 31 38 / 70%);
-  color: var(--palette-cream);
+  border-color: rgb(255 162 182 / 56%);
+  background: rgb(228 61 18 / 70%);
+  color: var(--palette-on-dark);
 }
 
 .ct-site .ct-team-path-outline {
@@ -695,13 +737,13 @@ body.company-site-page {
 .ct-site .ct-career-form-section,
 .ct-site .ct-enquiry-section,
 .ct-site .ct-contact-section {
-  color: var(--palette-blush);
+  color: var(--palette-text);
 }
 
 .ct-site .ct-section-heading h2 span,
 .ct-site .ct-hero-copy h1 span,
 .ct-site .ct-page-intro h1 span {
-  color: var(--palette-pink);
+  color: var(--palette-red);
 }
 
 .adm-app :is(.adm-icon-button, .adm-search, .adm-table-controls, .adm-notification-button) {
@@ -728,7 +770,7 @@ body.company-site-page {
 
 .adm-app :is(.adm-state-error, .adm-error, .adm-alert-error) {
   border-color: var(--palette-red);
-  background: rgb(165 54 65 / 14%);
+  background: rgb(228 61 18 / 14%);
   color: var(--palette-cream);
 }
 
@@ -815,6 +857,15 @@ body.company-site-page {
   color: var(--palette-brown) !important;
 }
 
+.ct-site :is(.ct-universe-card > a, .ct-team-card, .ct-value-card, .ct-empty-update, .ct-service-card, .ct-product-module, .ct-project-card, .ct-lab-status-card, .ct-studio-form, .ct-studio-output, .ct-careers-status, .ct-collab-card, .ct-news-empty, .ct-contact-method, .ct-product-update, .ct-project-status-grid > div, .ct-intro-aside, .ct-process-card),
+.adm-app :is(.adm-card, .adm-table-card, .adm-metric-card, .adm-shortcut-card, .adm-dashboard-notices, .adm-dialog, .adm-modal, .fee-struct-card, .fee-types-table, .fee-feature-card, .fee-detail-stat-card),
+.creasure-portal main :is([class*="bg-white"][class*="rounded-2xl"], [class*="bg-white"][class*="rounded-3xl"], [class*="bg-slate-50"][class*="rounded-2xl"], [class*="bg-slate-50"][class*="rounded-3xl"]),
+.clay-login-card {
+  border-radius: 0;
+  -webkit-mask: var(--palette-card-mask) center / 100% 100% no-repeat;
+  mask: var(--palette-card-mask) center / 100% 100% no-repeat;
+}
+
 body.christmas-enabled .adm-brand::before,
 body.christmas-enabled .christmas-logo-mark::before,
 body.christmas-enabled .christmas-login-logo::before,
@@ -862,7 +913,7 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background: linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 36px rgb(29 31 38 / 24%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 36px rgb(228 61 18 / 24%);
   color: var(--palette-brown);
 }
 
@@ -904,7 +955,7 @@ body.christmas-enabled .christmas-login-logo::after {
   align-items: center;
   gap: 14px;
   padding: 11px 0;
-  border-top: 1px solid rgb(93 49 45 / 20%);
+  border-top: 1px solid rgb(228 61 18 / 20%);
   color: var(--palette-brown);
 }
 
@@ -988,9 +1039,9 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2.4rem 1rem 2.4rem 1rem;
   background:
-    radial-gradient(ellipse at 92% 10%, rgb(80 168 112 / 12%), transparent 32%),
+    radial-gradient(ellipse at 92% 10%, rgb(214 83 109 / 12%), transparent 32%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 18px 42px rgb(29 31 38 / 25%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 18px 42px rgb(228 61 18 / 25%);
 }
 
 .ct-site .ct-services-showcase::before {
@@ -1047,7 +1098,7 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem .8rem 2rem .8rem;
   background: linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px rgb(93 49 45 / 72%), 0 12px 26px rgb(29 31 38 / 18%);
+  box-shadow: 0 0 0 1px rgb(228 61 18 / 72%), 0 12px 26px rgb(228 61 18 / 18%);
 }
 
 .ct-site .ct-services-offerings h2 {
@@ -1070,7 +1121,7 @@ body.christmas-enabled .christmas-login-logo::after {
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid rgb(93 49 45 / 20%);
+  border-top: 1px solid rgb(228 61 18 / 20%);
   color: var(--palette-brown);
 }
 
@@ -1116,9 +1167,9 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem .85rem 2rem .85rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 207 / 28%), transparent 35%),
+    radial-gradient(circle at 100% 0, rgb(255 162 182 / 28%), transparent 35%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 34px rgb(29 31 38 / 24%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 34px rgb(228 61 18 / 24%);
   color: var(--palette-brown);
 }
 
@@ -1172,13 +1223,13 @@ body.christmas-enabled .christmas-login-logo::after {
   grid-template-columns: 38px 1fr;
   gap: 12px;
   padding: 11px 8px 11px 0;
-  border-top: 1px solid rgb(93 49 45 / 18%);
+  border-top: 1px solid rgb(228 61 18 / 18%);
   color: var(--palette-brown);
   transition: background-color .2s ease, transform .2s ease;
 }
 
 .ct-site .ct-about-evolution-card li:hover {
-  background: rgb(255 162 207 / 15%);
+  background: rgb(255 162 182 / 15%);
   transform: translateX(4px);
 }
 
