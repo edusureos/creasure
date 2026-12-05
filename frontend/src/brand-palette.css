@@ -1,16 +1,31 @@
 :root {
-  --palette-pink: #FFA2B6;
-  --palette-red: #E43D12;
-  --palette-brown: #282525;
-  --palette-coral: #D6536D;
-  --palette-orange: #EFB11D;
-  --palette-cream: #EBE9E1;
-  --palette-green: #D6536D;
-  --palette-blush: #EBE9E1;
+  --brand-cool-blue: #7492B9;
+  --brand-silver-blue: #8A9A9A;
+  --brand-dusty-blue: #65737E;
+  --brand-light-blue-grey: #C0C8CF;
+  --brand-mohair-blue-grey: #97B2B7;
+  --brand-steel-blue-grey: #436175;
+  --brand-light-blue-gray: #A3AABE;
+  --brand-bird-blue-grey: #7F92A0;
+  --brand-satin-soft-blue: #9CADC7;
+  --brand-petrel-blue-grey: #A0AEBC;
+  --brand-hazy-blue: #BCC8CC;
+  --brand-dark-grey-blue: #424952;
+  --brand-gravel-grey-blue: #637A82;
+  --brand-holbein-blue-grey: #547D86;
+  --brand-stone-blue: #3D5168;
+  --palette-pink: var(--brand-satin-soft-blue);
+  --palette-red: var(--brand-steel-blue-grey);
+  --palette-brown: var(--brand-dark-grey-blue);
+  --palette-coral: var(--brand-dusty-blue);
+  --palette-orange: var(--brand-cool-blue);
+  --palette-cream: #F7F9FA;
+  --palette-green: var(--brand-holbein-blue-grey);
+  --palette-blush: var(--brand-light-blue-grey);
   --palette-white: #fff;
-  --palette-violet: #fff;
-  --palette-ink: #282525;
-  --palette-text: #282525;
+  --palette-violet: var(--brand-light-blue-gray);
+  --palette-ink: var(--brand-dark-grey-blue);
+  --palette-text: var(--brand-dark-grey-blue);
   --palette-on-dark: #fff;
   --palette-card-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M150 70 C95 50 55 100 105 165 C25 175 15 245 115 280 C15 310 15 380 115 410 C15 440 15 510 115 540 C15 570 20 645 115 670 C30 710 45 780 135 800 C55 860 95 930 175 875 C195 970 285 970 310 875 C335 970 425 970 450 875 C475 970 565 970 590 875 C615 970 705 970 730 875 C780 950 865 920 830 845 C930 875 970 800 875 755 C980 735 980 660 875 625 C985 595 985 515 875 485 C985 455 985 375 875 345 C980 310 980 235 875 205 C965 140 925 65 840 110 C835 15 745 15 720 110 C695 10 605 10 580 110 C555 10 465 10 440 110 C415 10 325 10 300 110 C255 35 180 25 150 70 Z'/%3E%3C/svg%3E");
   --font-calligraphy: "Segoe UI", Arial, sans-serif;
@@ -66,7 +81,7 @@ body.company-site-page {
   --ct-bg-soft: var(--palette-violet);
   --ct-panel: var(--palette-blush);
   --ct-panel-raised: var(--palette-cream);
-  --ct-border: rgb(255 162 182 / 38%);
+  --ct-border: rgb(156 173 199 / 38%);
   --ct-border-strong: var(--palette-pink);
   --ct-text: var(--palette-text);
   --ct-muted: var(--palette-text);
@@ -88,9 +103,9 @@ body.company-site-page {
 }
 
 .ct-site .ct-header {
-  border-bottom: 1px solid rgb(255 162 182 / 55%);
-  background: rgb(228 61 18 / 92%);
-  box-shadow: 0 8px 32px rgb(228 61 18 / 45%);
+  border-bottom: 1px solid rgb(156 173 199 / 55%);
+  background: rgb(61 81 104 / 92%);
+  box-shadow: 0 8px 32px rgb(61 81 104 / 45%);
   color: var(--palette-on-dark);
 }
 
@@ -99,7 +114,7 @@ body.company-site-page {
 }
 
 .ct-site .ct-brand-logo {
-  filter: drop-shadow(0 0 12px rgb(255 162 182 / 24%));
+  filter: drop-shadow(0 0 12px rgb(156 173 199 / 24%));
 }
 
 .ct-site .ct-nav > a:not(.ct-nav-portal),
@@ -119,7 +134,7 @@ body.company-site-page {
 .ct-site .ct-nav > a:not(.ct-nav-portal):hover,
 .ct-site .ct-nav > a:not(.ct-nav-portal):focus-visible {
   border-color: var(--palette-pink);
-  background: rgb(255 162 182 / 14%);
+  background: rgb(156 173 199 / 14%);
   color: var(--palette-on-dark);
 }
 
@@ -131,15 +146,15 @@ body.company-site-page {
 .ct-site .ct-founder-note,
 .ct-site .ct-footer,
 .ct-site .ct-section {
-  border-color: rgb(255 162 182 / 24%);
+  border-color: rgb(156 173 199 / 24%);
   background-color: transparent;
   color: var(--palette-blush);
 }
 
 .ct-site .ct-hero {
   background-image:
-    radial-gradient(ellipse at 80% 34%, rgb(255 162 182 / 14%), transparent 38%),
-    radial-gradient(ellipse at 24% 82%, rgb(239 177 29 / 10%), transparent 32%),
+    radial-gradient(ellipse at 80% 34%, rgb(156 173 199 / 14%), transparent 38%),
+    radial-gradient(ellipse at 24% 82%, rgb(116 146 185 / 10%), transparent 32%),
     linear-gradient(160deg, var(--palette-white), var(--palette-white));
   color: var(--palette-text);
 }
@@ -155,13 +170,13 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 3rem 1rem 3rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 28%), transparent 34%),
-    radial-gradient(circle at 0 100%, rgb(214 83 109 / 12%), transparent 40%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 28%), transparent 34%),
+    radial-gradient(circle at 0 100%, rgb(101 115 126 / 12%), transparent 40%),
     linear-gradient(145deg, var(--palette-white), var(--palette-cream));
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 7px rgb(255 162 182 / 13%),
-    0 28px 64px rgb(228 61 18 / 34%);
+    0 0 0 7px rgb(156 173 199 / 13%),
+    0 28px 64px rgb(61 81 104 / 34%);
   color: var(--palette-text);
   transform: perspective(1100px) rotateY(-5deg) rotateX(2deg);
   transition: transform .35s ease, box-shadow .35s ease;
@@ -170,8 +185,8 @@ body.company-site-page {
 .ct-site .ct-hero-product-overview:hover {
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 8px rgb(255 162 182 / 18%),
-    0 30px 72px rgb(228 61 18 / 40%);
+    0 0 0 8px rgb(156 173 199 / 18%),
+    0 30px 72px rgb(61 81 104 / 40%);
   transform: perspective(1100px) rotateY(0) rotateX(0) translateY(-4px);
 }
 
@@ -217,9 +232,9 @@ body.company-site-page {
   gap: 7px;
   margin-left: auto;
   padding: 7px 11px;
-  border: 1px solid rgb(235 233 225 / 50%);
+  border: 1px solid rgb(192 200 207 / 50%);
   border-radius: 999px;
-  background: rgb(214 83 109 / 18%);
+  background: rgb(101 115 126 / 18%);
   color: var(--palette-text);
   font-size: 9px;
   white-space: nowrap;
@@ -230,7 +245,7 @@ body.company-site-page {
   height: 7px;
   border-radius: 50%;
   background: var(--palette-green);
-  box-shadow: 0 0 0 3px rgb(214 83 109 / 22%);
+  box-shadow: 0 0 0 3px rgb(101 115 126 / 22%);
 }
 
 .ct-site .ct-hero-product-intro {
@@ -255,9 +270,9 @@ body.company-site-page {
   border: 1px solid var(--palette-pink);
   border-radius: 1.4rem .55rem 1.4rem .55rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 30%), transparent 45%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 30%), transparent 45%),
     var(--palette-blush);
-  box-shadow: 0 4px 0 rgb(228 61 18 / 72%);
+  box-shadow: 0 4px 0 rgb(61 81 104 / 72%);
   color: var(--palette-brown);
   transition: transform .2s ease, box-shadow .2s ease;
 }
@@ -297,7 +312,7 @@ body.company-site-page {
   justify-content: space-between;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid rgb(255 162 182 / 38%);
+  border-top: 1px solid rgb(156 173 199 / 38%);
   color: var(--palette-text);
   font-size: 10px;
 }
@@ -329,12 +344,12 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 40%), transparent 32%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 40%), transparent 32%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(228 61 18 / 75%),
-    0 0 0 5px rgb(255 162 182 / 12%),
-    0 18px 40px rgb(228 61 18 / 42%);
+    0 0 0 1px rgb(61 81 104 / 75%),
+    0 0 0 5px rgb(156 173 199 / 12%),
+    0 18px 40px rgb(61 81 104 / 42%);
   color: var(--palette-brown);
 }
 
@@ -344,10 +359,10 @@ body.company-site-page {
   border: 0;
   border-radius: 0;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 24%), transparent 36%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 24%), transparent 36%),
     linear-gradient(145deg, var(--palette-white), var(--palette-cream));
   box-shadow: none;
-  filter: drop-shadow(0 0 1px var(--palette-red)) drop-shadow(0 12px 18px rgb(228 61 18 / 18%));
+  filter: drop-shadow(0 0 1px var(--palette-red)) drop-shadow(0 12px 18px rgb(61 81 104 / 18%));
 }
 
 .ct-site .ct-universe-card > a > :not(.ct-universe-status) {
@@ -356,14 +371,14 @@ body.company-site-page {
 }
 
 .ct-site .ct-universe-card > a::after {
-  border-color: rgb(214 83 109 / 30%);
+  border-color: rgb(101 115 126 / 30%);
 }
 
 .ct-site .ct-universe-card > a:hover {
   background:
-    radial-gradient(circle at 100% 0, rgb(239 177 29 / 18%), transparent 38%),
+    radial-gradient(circle at 100% 0, rgb(116 146 185 / 18%), transparent 38%),
     linear-gradient(145deg, var(--palette-white), var(--palette-cream));
-  filter: drop-shadow(0 0 1px var(--palette-red)) drop-shadow(0 15px 20px rgb(228 61 18 / 22%));
+  filter: drop-shadow(0 0 1px var(--palette-red)) drop-shadow(0 15px 20px rgb(61 81 104 / 22%));
 }
 
 .ct-site .ct-universe-card .ct-universe-status {
@@ -385,8 +400,8 @@ body.company-site-page {
 .ct-site .ct-nav-portal {
   border: 1.5px solid var(--palette-cream);
   border-radius: 1.5rem .55rem 1.5rem .55rem;
-  background: linear-gradient(135deg, var(--palette-green), #D6536D);
-  box-shadow: 3px 4px 0 var(--palette-brown), 0 0 0 3px rgb(255 162 182 / 20%);
+  background: linear-gradient(135deg, var(--palette-green), #65737E);
+  box-shadow: 3px 4px 0 var(--palette-brown), 0 0 0 3px rgb(156 173 199 / 20%);
   color: var(--palette-ink) !important;
 }
 
@@ -398,7 +413,7 @@ body.company-site-page {
 
 .ct-site .ct-footer {
   background:
-    radial-gradient(ellipse at 90% 15%, rgb(214 83 109 / 40%), transparent 35%),
+    radial-gradient(ellipse at 90% 15%, rgb(101 115 126 / 40%), transparent 35%),
     var(--palette-violet);
   color: var(--palette-text);
 }
@@ -410,8 +425,8 @@ body.company-site-page {
 .ct-site .ct-hero-backdrop {
   opacity: .24;
   background-image:
-    linear-gradient(rgb(255 162 182 / 12%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 162 182 / 12%) 1px, transparent 1px);
+    linear-gradient(rgb(156 173 199 / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(156 173 199 / 12%) 1px, transparent 1px);
 }
 
 .ct-site .ct-ambient-star {
@@ -459,9 +474,9 @@ body.company-site-page {
 
 .adm-app .adm-sidebar,
 .adm-app .adm-topbar {
-  border-color: rgb(255 162 182 / 56%);
+  border-color: rgb(156 173 199 / 56%);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 35%), transparent 40%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 35%), transparent 40%),
     var(--palette-blush);
   color: var(--palette-brown);
 }
@@ -480,12 +495,12 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 38%), transparent 34%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(228 61 18 / 75%),
-    0 0 0 5px rgb(255 162 182 / 12%),
-    0 18px 36px rgb(228 61 18 / 36%);
+    0 0 0 1px rgb(61 81 104 / 75%),
+    0 0 0 5px rgb(156 173 199 / 12%),
+    0 18px 36px rgb(61 81 104 / 36%);
   color: var(--palette-brown);
 }
 
@@ -496,21 +511,21 @@ body.company-site-page {
 .adm-app .adm-dashboard-notices {
   background-color: var(--palette-blush) !important;
   background-image:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 38%), transparent 34%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream)) !important;
 }
 
 .adm-app .adm-metric-card:nth-child(3n + 2),
 .adm-app .adm-shortcut-card:nth-child(3n + 2) {
   background-image:
-    radial-gradient(circle at 100% 0, rgb(214 83 109 / 28%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(101 115 126 / 28%), transparent 34%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush)) !important;
 }
 
 .adm-app .adm-metric-card:nth-child(3n),
 .adm-app .adm-shortcut-card:nth-child(3n) {
   background-image:
-    radial-gradient(circle at 100% 0, rgb(239 177 29 / 32%), transparent 34%),
+    radial-gradient(circle at 100% 0, rgb(116 146 185 / 32%), transparent 34%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush)) !important;
 }
 
@@ -520,7 +535,7 @@ body.company-site-page {
 
 .adm-app :is(.adm-button:not(.adm-button-outline), .adm-button-primary, .fee-primary-button, .fee-struct-primary, .fee-modal-save-btn, .fee-assign-btn) {
   border-color: var(--palette-cream);
-  background: linear-gradient(135deg, var(--palette-green), #D6536D);
+  background: linear-gradient(135deg, var(--palette-green), #65737E);
   box-shadow: 3px 4px 0 var(--palette-brown);
   color: var(--palette-ink);
 }
@@ -550,7 +565,7 @@ body.company-site-page {
 }
 
 .adm-app .adm-table-scroll tbody tr:hover {
-  background: rgb(255 162 182 / 34%);
+  background: rgb(156 173 199 / 34%);
 }
 
 .adm-app :is(.adm-page-heading h1, .adm-page-heading p, .fee-module-heading h1, .fee-module-heading p) {
@@ -566,10 +581,10 @@ body.company-site-page {
 .creasure-portal aside[aria-label] {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 38%), transparent 38%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 38%), transparent 38%),
     var(--palette-blush);
   color: var(--palette-brown);
-  box-shadow: 0 8px 24px rgb(228 61 18 / 32%);
+  box-shadow: 0 8px 24px rgb(61 81 104 / 32%);
 }
 
 .creasure-portal > header *,
@@ -584,12 +599,12 @@ body.company-site-page {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 36%), transparent 36%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 36%), transparent 36%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   box-shadow:
-    0 0 0 1px rgb(228 61 18 / 75%),
-    0 0 0 5px rgb(255 162 182 / 12%),
-    0 14px 32px rgb(228 61 18 / 30%);
+    0 0 0 1px rgb(61 81 104 / 75%),
+    0 0 0 5px rgb(156 173 199 / 12%),
+    0 14px 32px rgb(61 81 104 / 30%);
   color: var(--palette-brown);
 }
 
@@ -648,13 +663,13 @@ body.company-site-page {
 }
 
 .creasure-portal .creasure-modal-backdrop {
-  background: rgb(228 61 18 / 82%);
+  background: rgb(61 81 104 / 82%);
 }
 
 .creasure-portal .creasure-modal-panel {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 34%), transparent 35%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 34%), transparent 35%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
   color: var(--palette-brown);
 }
@@ -694,13 +709,13 @@ body.company-site-page {
 .ct-site .ct-idea-studio-preview {
   border-color: var(--palette-pink);
   background:
-    radial-gradient(circle at 85% 12%, rgb(255 162 182 / 28%), transparent 32%),
-    radial-gradient(circle at 16% 85%, rgb(214 83 109 / 18%), transparent 36%),
+    radial-gradient(circle at 85% 12%, rgb(156 173 199 / 28%), transparent 32%),
+    radial-gradient(circle at 16% 85%, rgb(101 115 126 / 18%), transparent 36%),
     var(--palette-violet);
   box-shadow:
     0 0 0 1px var(--palette-brown),
-    0 0 0 6px rgb(255 162 182 / 12%),
-    0 24px 60px rgb(228 61 18 / 55%);
+    0 0 0 6px rgb(156 173 199 / 12%),
+    0 24px 60px rgb(61 81 104 / 55%);
   color: var(--palette-text);
 }
 
@@ -729,8 +744,8 @@ body.company-site-page {
 .ct-site .ct-preview-greeting,
 .ct-site .ct-preview-chart,
 .ct-site .ct-preview-sidebar {
-  border-color: rgb(255 162 182 / 56%);
-  background: rgb(228 61 18 / 70%);
+  border-color: rgb(156 173 199 / 56%);
+  background: rgb(61 81 104 / 70%);
   color: var(--palette-on-dark);
 }
 
@@ -783,7 +798,7 @@ body.company-site-page {
 
 .adm-app :is(.adm-state-error, .adm-error, .adm-alert-error) {
   border-color: var(--palette-red);
-  background: rgb(228 61 18 / 14%);
+  background: rgb(61 81 104 / 14%);
   color: var(--palette-cream);
 }
 
@@ -923,6 +938,113 @@ body.christmas-enabled .christmas-login-logo::after {
   }
 }
 
+.adm-app :is(.adm-card, .adm-table-card, .adm-metric-card, .adm-shortcut-card, .adm-dashboard-notices, .adm-dialog, .adm-modal, .fee-struct-card, .fee-types-table, .fee-feature-card, .fee-detail-stat-card),
+.creasure-portal main :is([class*="bg-white"][class*="rounded-2xl"], [class*="bg-white"][class*="rounded-3xl"], [class*="bg-slate-50"][class*="rounded-2xl"], [class*="bg-slate-50"][class*="rounded-3xl"]),
+.clay-login-card {
+  border-radius: 12px;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.adm-app .adm-nav-item.active {
+  border-color: var(--brand-holbein-blue-grey);
+  background: var(--brand-holbein-blue-grey);
+  color: var(--palette-white);
+}
+
+.adm-app .adm-nav-item.active * {
+  color: var(--palette-white) !important;
+}
+
+.adm-app :is(.adm-state-error, .adm-error, .adm-alert-error) {
+  color: var(--palette-text);
+}
+
+.adm-app :is(.adm-success, .adm-alert-success, .adm-auth-status) {
+  color: var(--brand-holbein-blue-grey);
+}
+
+.adm-app .adm-page-heading h1,
+.adm-app .fee-module-heading h1 {
+  box-shadow: inset 0 -0.28em 0 rgb(116 146 185 / 45%);
+}
+
+.adm-app .adm-connection-note {
+  border-color: var(--brand-light-blue-grey);
+  background: #F1F4F7;
+  color: var(--brand-dark-grey-blue);
+}
+
+.adm-app .adm-note-separator {
+  background: var(--brand-light-blue-gray);
+}
+
+.adm-app .adm-sidebar-footer {
+  border-top-color: var(--brand-light-blue-grey);
+  background: #F7F9FA;
+}
+
+.adm-app .adm-nav-item:hover:not(.active) {
+  border-color: transparent;
+  background: #F1F4F7;
+  color: var(--brand-dark-grey-blue);
+}
+
+.adm-app :is(.adm-card, .adm-metric-card, .adm-shortcut-card, .adm-table-card, .adm-dashboard-notices, .adm-modal, .adm-auth-card) {
+  border-color: rgb(67 97 117 / 16%);
+  box-shadow: 0 3px 12px rgb(61 81 104 / 8%);
+}
+
+.adm-app :is(.adm-metric-card, .adm-shortcut-card),
+.adm-app .adm-metric-card:nth-child(n),
+.adm-app .adm-shortcut-card:nth-child(n) {
+  background: #F7F9FA;
+}
+
+.adm-app .adm-metric-card:hover,
+.adm-app .adm-shortcut-card:hover {
+  border-color: var(--brand-cool-blue);
+  box-shadow: 0 6px 16px rgb(61 81 104 / 12%);
+  transform: translateY(-2px);
+}
+
+body.christmas-enabled .adm-app :is(.adm-card, .adm-table-card, .adm-metric-card, .adm-shortcut-card, .adm-dashboard-notices, .adm-dialog, .adm-modal, .fee-struct-card, .fee-types-table, .fee-feature-card, .fee-detail-stat-card) {
+  border-color: rgb(67 97 117 / 16%) !important;
+  background-color: #F7F9FA !important;
+  background-image: none !important;
+  box-shadow: 0 3px 12px rgb(61 81 104 / 8%) !important;
+}
+
+body.christmas-enabled .adm-app :is(.adm-metric-card, .adm-shortcut-card):hover {
+  border-color: var(--brand-cool-blue) !important;
+  box-shadow: 0 6px 16px rgb(61 81 104 / 12%) !important;
+}
+
+body.christmas-enabled .creasure-portal main :is([class*="bg-white"][class*="rounded-2xl"], [class*="bg-white"][class*="rounded-3xl"], [class*="bg-slate-50"][class*="rounded-2xl"], [class*="bg-slate-50"][class*="rounded-3xl"]) {
+  border-color: rgb(67 97 117 / 16%) !important;
+  background-color: #F7F9FA !important;
+  background-image: none !important;
+  box-shadow: 0 3px 12px rgb(61 81 104 / 8%) !important;
+}
+
+body.christmas-enabled .clay-login-card {
+  border-color: var(--brand-light-blue-grey) !important;
+  background: var(--palette-white) !important;
+  box-shadow: 0 16px 42px rgb(61 81 104 / 12%) !important;
+}
+
+.christmas-login-scene .creasure-login-brand-panel {
+  border-right: 0 !important;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(116 146 185 / 20%), transparent 58%),
+    linear-gradient(140deg, var(--brand-stone-blue), var(--brand-steel-blue-grey)) !important;
+  color: var(--palette-white);
+}
+
+body.christmas-enabled .christmas-login-scene > div::after {
+  display: none;
+}
+
 .ct-site .ct-hero-logo {
   display: block;
   width: min(100%, 560px);
@@ -938,7 +1060,7 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem 1rem 2rem 1rem;
   background: linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 36px rgb(228 61 18 / 24%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 36px rgb(61 81 104 / 24%);
   color: var(--palette-brown);
 }
 
@@ -980,7 +1102,7 @@ body.christmas-enabled .christmas-login-logo::after {
   align-items: center;
   gap: 14px;
   padding: 11px 0;
-  border-top: 1px solid rgb(228 61 18 / 20%);
+  border-top: 1px solid rgb(61 81 104 / 20%);
   color: var(--palette-brown);
 }
 
@@ -1064,9 +1186,9 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2.4rem 1rem 2.4rem 1rem;
   background:
-    radial-gradient(ellipse at 92% 10%, rgb(214 83 109 / 12%), transparent 32%),
+    radial-gradient(ellipse at 92% 10%, rgb(101 115 126 / 12%), transparent 32%),
     linear-gradient(145deg, var(--palette-blush), var(--palette-cream));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 18px 42px rgb(228 61 18 / 25%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 18px 42px rgb(61 81 104 / 25%);
 }
 
 .ct-site .ct-services-showcase::before {
@@ -1123,7 +1245,7 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem .8rem 2rem .8rem;
   background: linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px rgb(228 61 18 / 72%), 0 12px 26px rgb(228 61 18 / 18%);
+  box-shadow: 0 0 0 1px rgb(61 81 104 / 72%), 0 12px 26px rgb(61 81 104 / 18%);
 }
 
 .ct-site .ct-services-offerings h2 {
@@ -1146,7 +1268,7 @@ body.christmas-enabled .christmas-login-logo::after {
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  border-top: 1px solid rgb(228 61 18 / 20%);
+  border-top: 1px solid rgb(61 81 104 / 20%);
   color: var(--palette-brown);
 }
 
@@ -1192,9 +1314,9 @@ body.christmas-enabled .christmas-login-logo::after {
   border: 1.5px solid var(--palette-pink);
   border-radius: 2rem .85rem 2rem .85rem;
   background:
-    radial-gradient(circle at 100% 0, rgb(255 162 182 / 28%), transparent 35%),
+    radial-gradient(circle at 100% 0, rgb(156 173 199 / 28%), transparent 35%),
     linear-gradient(145deg, var(--palette-cream), var(--palette-blush));
-  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 34px rgb(228 61 18 / 24%);
+  box-shadow: 0 0 0 1px var(--palette-brown), 0 16px 34px rgb(61 81 104 / 24%);
   color: var(--palette-brown);
 }
 
@@ -1248,13 +1370,13 @@ body.christmas-enabled .christmas-login-logo::after {
   grid-template-columns: 38px 1fr;
   gap: 12px;
   padding: 11px 8px 11px 0;
-  border-top: 1px solid rgb(228 61 18 / 18%);
+  border-top: 1px solid rgb(61 81 104 / 18%);
   color: var(--palette-brown);
   transition: background-color .2s ease, transform .2s ease;
 }
 
 .ct-site .ct-about-evolution-card li:hover {
-  background: rgb(255 162 182 / 15%);
+  background: rgb(156 173 199 / 15%);
   transform: translateX(4px);
 }
 
@@ -1320,5 +1442,239 @@ body.christmas-enabled .christmas-login-logo::after {
 
   .ct-site .ct-final-logo {
     width: min(36vw, 170px);
+  }
+}
+
+.ct-site {
+  --ct-bg: var(--palette-white);
+  --ct-bg-soft: #F7F9FA;
+  --ct-panel: #F7F9FA;
+  --ct-panel-raised: var(--brand-hazy-blue);
+  --ct-border: rgb(67 97 117 / 20%);
+  --ct-border-strong: var(--brand-steel-blue-grey);
+  --ct-text: var(--brand-dark-grey-blue);
+  --ct-muted: var(--brand-dusty-blue);
+  --ct-dim: var(--brand-bird-blue-grey);
+  --ct-blue: var(--brand-cool-blue);
+  --ct-blue-dark: var(--brand-steel-blue-grey);
+  --ct-cyan: var(--brand-mohair-blue-grey);
+  --ct-violet: var(--brand-light-blue-gray);
+  background: var(--palette-white);
+  color: var(--brand-dark-grey-blue);
+}
+
+.ct-site :is(h1, h2, h3, h4, p, a, label, small, strong) {
+  text-shadow: none;
+}
+
+.ct-site :is(h1, h2, h3, h4) {
+  color: var(--brand-dark-grey-blue);
+}
+
+.ct-site p {
+  color: var(--brand-dusty-blue);
+}
+
+.ct-site .ct-hero-product-kicker {
+  color: var(--brand-steel-blue-grey);
+}
+
+.ct-site .ct-header {
+  border: 0;
+  background: var(--brand-stone-blue);
+  box-shadow: none;
+}
+
+.ct-site .ct-header :is(a, button, span, svg),
+.ct-site .ct-nav > a:not(.ct-nav-portal),
+.ct-site .ct-nav > a[aria-current="page"] {
+  color: var(--palette-white);
+}
+
+.ct-site .ct-header .ct-nav-portal {
+  border-color: var(--brand-holbein-blue-grey);
+  background: var(--brand-holbein-blue-grey);
+}
+
+.ct-site .ct-brand-logo {
+  filter: none;
+}
+
+.ct-site .ct-nav > a:not(.ct-nav-portal):hover,
+.ct-site .ct-nav > a:not(.ct-nav-portal):focus-visible {
+  border-color: transparent;
+  background: rgb(255 255 255 / 12%);
+}
+
+.ct-site .ct-menu-toggle {
+  border-color: rgb(255 255 255 / 32%);
+  background: transparent;
+  color: var(--palette-white);
+}
+
+.ct-site :is(.ct-hero, .ct-section, .ct-services-band, .ct-updates-section, .ct-product-section, .ct-founder-note) {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--brand-dark-grey-blue);
+}
+
+.ct-site .ct-hero {
+  background:
+    radial-gradient(ellipse at 82% 24%, rgb(116 146 185 / 14%), transparent 36%),
+    linear-gradient(180deg, #FFFFFF, #F7F9FA);
+}
+
+.ct-site :is(.ct-eyebrow, .ct-section-index, .ct-section-topline > span, .ct-hero-meta, .ct-hero-bottom, .ct-product-capabilities-label, .ct-services-offerings-label, .ct-about-evolution-label) {
+  color: var(--brand-steel-blue-grey);
+}
+
+.ct-site :is(.ct-section-heading h2 span, .ct-hero-copy h1 span, .ct-page-intro h1 span, .ct-services-showcase-title-accent) {
+  color: var(--brand-steel-blue-grey);
+}
+
+.ct-site :is(.ct-universe-card > a, .ct-team-card, .ct-value-card, .ct-empty-update, .ct-service-card, .ct-product-module, .ct-project-card, .ct-lab-status-card, .ct-studio-form, .ct-studio-output, .ct-careers-status, .ct-collab-card, .ct-news-empty, .ct-contact-method, .ct-product-update, .ct-project-status-grid > div, .ct-intro-aside, .ct-process-card) {
+  border: 0;
+  border-bottom: 1px solid var(--ct-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.ct-site .ct-universe-card > a {
+  min-height: 280px;
+  padding: 26px 20px 22px;
+}
+
+.ct-site .ct-universe-card .ct-universe-status {
+  top: 26px;
+  right: 20px;
+  color: var(--brand-steel-blue-grey);
+}
+
+.ct-site .ct-universe-card > a::after {
+  display: none;
+}
+
+.ct-site .ct-universe-card > a:hover {
+  background: #F7F9FA;
+  filter: none;
+}
+
+.ct-site :is(.ct-studio-form, .ct-studio-output) {
+  border: 1px solid var(--brand-light-blue-grey);
+  border-radius: 12px;
+  background: #F7F9FA;
+}
+
+.ct-site :is(.ct-hero-product-overview, .ct-product-capabilities, .ct-services-showcase, .ct-services-offerings, .ct-about-evolution-card, .ct-project-visual, .ct-genesis, .ct-portal-preview, .ct-about-hero-art, .ct-services-showcase-scene, .ct-product-visual, .ct-idea-studio-preview) {
+  border: 0;
+  border-radius: 12px;
+  background: #F7F9FA;
+  box-shadow: none;
+  color: var(--brand-dark-grey-blue);
+}
+
+.ct-site .ct-hero-product-overview {
+  transform: none;
+}
+
+.ct-site .ct-hero-product-overview:hover {
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.ct-site .ct-genesis-process li {
+  border: 0;
+  border-bottom: 1px solid var(--ct-border);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ct-site .ct-module-marquee {
+  border-color: var(--ct-border);
+  background: #F7F9FA;
+}
+
+.ct-site .ct-contact-method {
+  padding-inline: 0;
+}
+
+.ct-site .ct-team-photo {
+  border-color: var(--brand-light-blue-grey);
+  filter: none;
+}
+
+.ct-site .ct-button,
+.ct-site .ct-nav-portal {
+  border: 1px solid var(--brand-steel-blue-grey);
+  border-radius: 8px;
+  background: var(--brand-steel-blue-grey);
+  box-shadow: none;
+  color: var(--palette-white) !important;
+}
+
+.ct-site .ct-button:hover,
+.ct-site .ct-nav-portal:hover {
+  background: var(--brand-stone-blue);
+  box-shadow: none;
+}
+
+.ct-site .ct-button-secondary {
+  border-color: var(--brand-steel-blue-grey);
+  background: transparent;
+  color: var(--brand-steel-blue-grey) !important;
+}
+
+.ct-site :is(input, select, textarea) {
+  border: 1px solid var(--brand-light-blue-grey);
+  border-radius: 8px;
+  background: var(--palette-white);
+  color: var(--brand-dark-grey-blue);
+}
+
+.ct-site :is(input, select, textarea):focus-visible {
+  border-color: var(--brand-steel-blue-grey);
+  outline-color: var(--brand-cool-blue);
+}
+
+.ct-site .ct-final-cta,
+.ct-site .ct-footer {
+  border: 0;
+  background: var(--brand-stone-blue);
+  color: var(--palette-white);
+}
+
+.ct-site .ct-final-cta :is(h2, p, span, .ct-eyebrow, .ct-text-link),
+.ct-site .ct-footer :is(p, a, strong, span) {
+  color: var(--palette-white);
+}
+
+.ct-site .ct-final-cta h2 span {
+  color: var(--palette-white);
+}
+
+.ct-site .ct-final-cta .ct-button {
+  border-color: var(--brand-light-blue-grey);
+  background: var(--brand-light-blue-grey);
+  color: var(--brand-dark-grey-blue) !important;
+}
+
+.ct-site .ct-final-cta .ct-text-link:hover,
+.ct-site .ct-footer a:hover {
+  color: var(--brand-satin-soft-blue);
+}
+
+@media (max-width: 760px) {
+  .ct-site .ct-universe-card > a {
+    min-height: 0;
+    padding: 24px 12px;
+  }
+
+  .ct-site .ct-universe-card .ct-universe-status {
+    top: 24px;
+    right: 12px;
   }
 }
