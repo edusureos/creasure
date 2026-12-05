@@ -12,7 +12,6 @@ import {
   HeartPulse,
   RefreshCw,
   Send,
-  ShieldCheck,
   X,
   XCircle,
 } from 'lucide-react';
@@ -47,17 +46,6 @@ const HISTORY_DATE_FORMAT = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   year: 'numeric',
 });
-
-function AttendanceOverviewCard({ label, value, note, icon: Icon, tone = 'blue' }) {
-  return (
-    <article className={`attendance-overview-card tone-${tone}`}>
-      <span className="attendance-overview-icon"><Icon size={17} /></span>
-      <span className="attendance-overview-label">{label}</span>
-      <strong>{value}</strong>
-      {note && <small>{note}</small>}
-    </article>
-  );
-}
 
 function localDate(year, monthIndex, day) {
   return new Date(year, monthIndex, day);
@@ -188,9 +176,6 @@ export default function AttendancePage({ onBack }) {
     return localDate(today.getFullYear(), today.getMonth(), 1);
   });
   const [monthData, setMonthData] = useState(null);
-  const [overallData, setOverallData] = useState(null);
-  const [overallLoading, setOverallLoading] = useState(true);
-  const [overallError, setOverallError] = useState('');
   const [analyticsData, setAnalyticsData] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsError, setAnalyticsError] = useState('');
@@ -236,15 +221,6 @@ export default function AttendancePage({ onBack }) {
 
   useEffect(() => {
     const controller = new AbortController();
-
-    fetchAttendance(null, controller.signal)
-      .then(setOverallData)
-      .catch((requestError) => {
-        if (requestError.name !== 'AbortError') setOverallError(requestError.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setOverallLoading(false);
-      });
 
     fetchAttendanceAnalytics('', controller.signal)
       .then(setAnalyticsData)
@@ -337,12 +313,6 @@ export default function AttendancePage({ onBack }) {
     && monthDate.getMonth() === today.getMonth();
   const isFutureMonth = monthDate > localDate(today.getFullYear(), today.getMonth(), 1);
   const isEmpty = !isLoading && !error && knownRecordDays === 0;
-  const approvedLeaveDays = leaveApplications
-    .filter((application) => application.status === 'APPROVED')
-    .reduce((days, application) => days + Number(application.total_days || 0), 0);
-  const overallPercentage = overallData?.totalDays
-    ? Number(overallData.attendancePercentage)
-    : null;
   const historySubjects = [...new Set(subjectRecords.map((record) => record.subject).filter(Boolean))].sort();
   const historyRows = [
     ...records.map((record) => ({ ...record, subject: 'Daily attendance', key: `daily-${record.date}` })),
@@ -532,77 +502,6 @@ export default function AttendancePage({ onBack }) {
           </div>
         </section>
       )}
-
-      <section className="attendance-overview" aria-label="Overall attendance summary">
-        <div className="attendance-overview-heading">
-          <div><h2>Attendance overview</h2><p>Your complete record to date, based only on attendance entered by your school.</p></div>
-          {overallLoading && <span role="status">Updating…</span>}
-        </div>
-        {overallError && (
-          <div className="attendance-inline-error" role="alert">
-            <span>{overallError}</span>
-            <button type="button" onClick={retry}>Retry</button>
-          </div>
-        )}
-        <div className="attendance-overview-grid">
-          <article className="attendance-overall-card">
-            <div>
-              <span className="attendance-overview-label">Overall attendance</span>
-              <strong>{overallLoading ? '…' : overallPercentage == null ? '—' : `${overallPercentage}%`}</strong>
-              <small>{overallData?.totalDays ? 'Half days count as 0.5 toward attendance.' : 'No attendance records yet.'}</small>
-            </div>
-            <AttendanceDonut
-              segments={[
-                { id: 'present', color: 'green', value: overallData ? overallData.presentDays + overallData.lateDays : 0 },
-                { id: 'absent', color: 'red', value: overallData?.absentDays || 0 },
-                { id: 'half-day', color: 'amber', value: overallData?.halfDayDays || 0 },
-                { id: 'medical', color: 'blue', value: overallData?.medicalDays || 0 },
-              ]}
-              percentage={overallLoading ? null : overallPercentage}
-            />
-          </article>
-          <AttendanceOverviewCard
-            label="Recorded class days"
-            value={overallLoading ? '…' : overallData?.totalDays ?? '—'}
-            note="Daily attendance records"
-            icon={CalendarDays}
-          />
-          <AttendanceOverviewCard
-            label="Present days"
-            value={overallLoading ? '…' : overallData ? overallData.presentDays + overallData.lateDays : '—'}
-            note="Full-day present or late"
-            icon={Check}
-            tone="green"
-          />
-          <AttendanceOverviewCard
-            label="Classes missed"
-            value={overallLoading ? '…' : overallData?.absentDays ?? '—'}
-            note="Recorded as absent"
-            icon={XCircle}
-            tone="red"
-          />
-          <AttendanceOverviewCard
-            label="Approved leave days"
-            value={leavesLoading ? '…' : approvedLeaveDays}
-            note="Approved requests only"
-            icon={ShieldCheck}
-            tone="green"
-          />
-          <AttendanceOverviewCard
-            label="Half days"
-            value={overallLoading ? '…' : overallData?.halfDayDays ?? '—'}
-            note="Counted as half attendance"
-            icon={Clock3}
-            tone="amber"
-          />
-          <AttendanceOverviewCard
-            label="Minimum required"
-            value="75%"
-            note="Attendance benchmark"
-            icon={HeartPulse}
-          />
-        </div>
-      </section>
 
       <section className="attendance-summary-grid" aria-label={`${monthName} attendance summary`}>
         {STATUS_OPTIONS.map((option) => (
